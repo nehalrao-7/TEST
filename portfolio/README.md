@@ -1,33 +1,33 @@
 # Nehal Rao
 
-An immersive scroll story, tuned for trends, innovation, brand strategy and creative roles.
-First target: **Sr. Manager, Cultural Forager – Trends & Innovation, Loblaw Companies** (job R2000739464).
+A general portfolio, quietly tuned for trends, innovation, brand and creative roles.
 
-The source of truth for every claim is `Nehal_Rao_Master_CV` (updated Dec 5, 2026). Nothing goes on the site that isn't in the CV.
+A field of dots gathers into everyday things as you scroll, so anyone gets it at a glance. One idea per screen.
 
-| # | Scene | Line | Proof (from the CV) |
+| # | Scene | Dots form | Line |
 |---|---|---|---|
-| 00 | NEHAL RAO | I find what's next. Then I make it real. | Forager · designer · operator |
-| 01 | SIGNAL | It starts as a faint line. | Tandoori and paneer led pizza sales across a 50+ store chain |
-| 02 | PATTERN | Then the dots connect. | Halal launch menu, heritage brand revival, fusion pizza |
-| 03 | PRODUCT | Then it becomes something you hold. | Domio Pro: prototype to mass production, $1M+ crowdfunded |
-| 04 | SCALE | Then everyone wants one. | Icy Studios: $0 to $1M+ in year one, 100+ designs |
-| 05 | CULTURE | I work where culture happens. | Diljit Dosanjh, Billboard Canada, Amazon Prime Video at TIFF, Microsoft, Simons, Pizza Depot |
-| 06 | FORAGER | Six traits. All receipts. | The six traits the posting lists, each with proof |
-| 07 | RECORD | Ten years. One habit: notice first. | BOLO, independent producer, Icy, Loblaw, Domio, Weston (−60% waste), Hack Princeton 1st of 187 |
-| 08 | NEXT | One more thing. I'm available. | nehal.p.rao@gmail.com · LinkedIn |
+| 00 | Hello | Scattered signals | I notice what's next. Then I make it real. |
+| 01 | Signal | Pizza slice | It starts small. |
+| 02 | Pattern | Network | Then the dots connect. |
+| 03 | Product | Sound wave | Then it becomes something real. |
+| 04 | Scale | T-shirt | Then everyone wants one. |
+| 05 | Culture | Microphone | I work where culture happens. |
+| 06 | What I bring | Light bulb | How I work. |
+| 07 | Record | Box | Ten years. One habit: notice first. |
+| 08 | Next | One orange dot | One more thing. I'm available. |
 
-## Kept off on purpose (CV "verify before sending" or confidential)
-- Pizza Depot store count, retainer and budgets (client-confidential): the site says "50+ store pizza chain" with no dollar figures
-- Diljit merch $500K figure, 25M/100M impressions, Icy 10,000 garments/day, CEBL value: all flagged to verify
-- Phone number
+## Writing rules
+- Every claim comes from the master CV (Dec 5, 2026).
+- No em dashes. BOLO is listed as Creative Advisor.
+- No role-specific words on the page. The tailoring lives in what's emphasised: food and culture signals, storytelling, commercial results.
+- Left out: Pizza Depot store count and dollar figures (confidential), anything on the CV's "verify before sending" list, and the phone number.
 
 ## To do
-- [ ] Add the résumé PDF at `assets/Nehal-Rao-Resume.pdf` (the link is live but the file is missing)
-- [ ] Confirm you're comfortable naming the tandoori and paneer finding publicly (it's a client insight, with no numbers)
+- [ ] Add the résumé PDF at `assets/Nehal-Rao-Resume.pdf`
+- [ ] Confirm the tandoori and paneer insight is fine to show publicly
 
 ## Run locally
 ```bash
 cd portfolio && python3 -m http.server 8000
 ```
-Files: `index.html` (all copy) · `js/object.js` (3D) · `js/story.js` (scroll → scenes) · `css/studio.css`.
+Files: `index.html` (all copy) · `js/dots.js` (the dot shapes) · `js/story.js` (scroll to scenes) · `css/studio.css`.
