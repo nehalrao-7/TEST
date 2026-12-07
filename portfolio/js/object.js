@@ -106,8 +106,8 @@ export function createObject(canvas, { reduced = false } = {}) {
   const tc = document.createElement("canvas"); tc.width = 512; tc.height = 300;
   const t2 = tc.getContext("2d");
   t2.fillStyle = "#f3f1ec"; t2.fillRect(0, 0, 512, 300);
-  t2.fillStyle = "#111"; t2.font = "700 54px Archivo, Helvetica, Arial, sans-serif"; t2.fillText('"OBJECT"', 34, 92);
-  t2.font = "500 24px 'IBM Plex Mono', monospace"; t2.fillText("c/o NEHAL RAO", 36, 150); t2.fillText("FOR THE PURPOSE OF", 36, 186); t2.fillText("BEING MADE", 36, 218);
+  t2.fillStyle = "#111"; t2.font = "700 54px Archivo, Helvetica, Arial, sans-serif"; t2.fillText('"FOUND"', 34, 92);
+  t2.font = "500 24px 'IBM Plex Mono', monospace"; t2.fillText("c/o NEHAL RAO", 36, 150); t2.fillText("FOR THE PURPOSE OF", 36, 186); t2.fillText("WHAT COMES NEXT", 36, 218);
   for (let i = 0; i < 14; i++) { t2.save(); t2.translate(36 + i * 32, 252); t2.transform(1, 0, -0.9, 1, 0, 0); t2.fillRect(0, 0, 14, 28); t2.restore(); }
   t2.fillStyle = "#ff5a14"; t2.beginPath(); t2.arc(470, 46, 14, 0, TAU); t2.fill();
   const tagTex = new THREE.CanvasTexture(tc); tagTex.colorSpace = THREE.SRGBColorSpace; tagTex.anisotropy = 8;

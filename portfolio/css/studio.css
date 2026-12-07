@@ -152,3 +152,13 @@ main { position: relative; z-index: 5; }
   .count span { font-size: 26vw; }
 }
 @media (prefers-reduced-motion: reduce) { .scroll span { animation: none; } }
+
+/* the scale counter carries a longer figure */
+#scale .count span { font-size: clamp(56px, 7.6vw, 140px); }
+@media (max-width: 760px) { #scale .count span { font-size: 15vw; } }
+
+/* captions: two lines, clear of the headline */
+.bl { max-width: 62ch; }
+.line { bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); }
+@media (max-width: 760px) { .line { bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); } }
+@media (max-width: 760px) { .bl { right: 44px; max-width: none; } }

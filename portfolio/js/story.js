@@ -16,18 +16,20 @@ catch (e) { console.warn("WebGL unavailable", e); document.body.classList.add("n
 const SCENES = [
   { id: "hello", word: "NEHAL RAO", solid: true,
     s: () => ({ cam: [0, 0.45, 7.4], look: [0, 0.05, 0], gloss: 1, detail: 1, spin: 0.3 }) },
-  { id: "line", word: "“LINE”",
+  { id: "signal", word: "\u201cSIGNAL\u201d",
     s: (f) => ({ cam: [0, 0.5, 6.8], look: [0, 0, 0], line: 1, lineDraw: Math.min(1, 0.04 + f * 1.7), spin: 0.12 }) },
-  { id: "form", word: "“FORM”",
+  { id: "pattern", word: "\u201cPATTERN\u201d",
     s: () => ({ cam: [1.6, 1.3, 6.6], look: [0, -0.05, 0], clay: 1, line: 0.18, lineDraw: 1, spin: 0.22 }) },
-  { id: "finish", word: "“FINISH”", dark: true,
+  { id: "product", word: "\u201cPRODUCT\u201d", dark: true,
     s: () => ({ cam: [2.9, 0.7, 6.9], look: [0, -0.05, 0], gloss: 1, detail: 1, dark: 1, spin: 0.16, offX: 0.1 }) },
-  { id: "production", word: "", count: true,
+  { id: "scale", word: "", count: 1000000, prefix: "$",
     s: (f) => ({ cam: [0.4, 17 + f * 6, 21 + f * 6], look: [0, -1.4, -3], gloss: 1, detail: 0, army: Math.min(1, 0.15 + f * 1.5), spin: 0.06 }) },
-  { id: "opened", word: "", dark: true,
+  { id: "culture", word: "", dark: true,
     s: () => ({ cam: [-1.4, 0.9, 7.4], look: [0, 0, 0], gloss: 1, detail: 1, dark: 1, spin: 0.22, offX: 0.2, scale: phone() ? 0.6 : 0.9, offY: phone() ? 0.27 : 0 }) },
+  { id: "forager", word: "",
+    s: () => ({ cam: [0, 0.4, 8.2], look: [0, 0, 0], line: 1, lineDraw: 1, spin: 0.18, offX: 0.2, scale: phone() ? 0.5 : 0.85, offY: phone() ? 0.34 : 0 }) },
   { id: "record", word: "",
-    s: () => ({ cam: [0, 0.4, 8.2], look: [0, 0, 0], gloss: 1, detail: 1, spin: 0.2, offX: 0.2, scale: 0.85 }) },
+    s: () => ({ cam: [0, 0.4, 8.2], look: [0, 0, 0], gloss: 1, detail: 1, spin: 0.2, offX: 0.2, scale: phone() ? 0.5 : 0.85, offY: phone() ? 0.34 : 0 }) },
   { id: "next", word: "", dark: true,
     s: () => ({ cam: [0, 0.35, 7.6], look: [0, 0, 0], gloss: 1, detail: 1, dark: 1, orange: 1, spin: 0.35, offX: 0.17, scale: 0.92 }) },
 ];
@@ -101,7 +103,7 @@ function frame() {
     }, 220);
   }
   // production counter climbs with the scroll
-  if (SCENES[i].count && countEl) countEl.textContent = Math.round(Math.min(1, f * 1.4) * 10000).toLocaleString();
+  if (SCENES[i].count && countEl) countEl.textContent = (SCENES[i].prefix || "") + Math.round(Math.min(1, f * 1.4) * SCENES[i].count).toLocaleString();
   // "One more thing." → "I'm available."
   sections[sections.length - 1].classList.toggle("is-revealed", i === sections.length - 1 && f > 0.32);
   word.style.opacity = String(1 - ease(f) * 0.9);
