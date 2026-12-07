@@ -77,10 +77,16 @@ main { position: relative; z-index: 5; }
 .scene.is-active .copy > :nth-child(3) { transition-delay: .18s; }
 .scene.is-leaving .copy > * { opacity: 0; transform: translateY(-20px); transition-delay: 0s; }
 
-.kicker { color: var(--ink-2); display: flex; gap: 12px; align-items: baseline; }
-.kicker b { font-weight: 500; color: var(--accent); }
+.kicker { color: var(--ink-2); display: block; }
+.kicker i { margin-left: 4px; }
+.kicker b { font-weight: 500; color: var(--accent); margin-right: 10px; }
 .head { font-weight: 700; font-stretch: 75%; letter-spacing: -.035em; line-height: .92; font-size: clamp(44px, 5.6vw, 96px); text-wrap: balance; }
 .scene--hello .head { font-size: clamp(44px, 5.2vw, 88px); }
+.story { display: grid; gap: 10px; max-width: 44ch; padding-top: 14px; border-top: 1px solid var(--line); }
+.story p { font-family: var(--mono); font-size: 16px; line-height: 1.5; color: rgba(241,239,234,.86); }
+.story p:first-child { color: var(--ink); }
+.story .who { display: block; font-family: var(--display); font-weight: 700; font-stretch: 80%; font-size: 19px; line-height: 1.25; letter-spacing: -.01em; color: var(--ink); }
+.kicker i { font-style: italic; opacity: .75; }
 .lede { font-family: var(--mono); font-size: 16px; line-height: 1.5; color: var(--ink-2); max-width: 46ch; }
 
 .read { display: grid; border-top: 1px solid var(--line); }
@@ -124,7 +130,12 @@ main { position: relative; z-index: 5; }
   .scrim { background: linear-gradient(0deg, rgba(8,8,8,.9) 0%, rgba(8,8,8,.7) 42%, rgba(8,8,8,0) 66%); }
   .copy { width: auto; right: 40px; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); gap: 12px; }
   .head, .scene--hello .head { font-size: clamp(34px, 10vw, 46px); }
-  .lede { font-size: 14px; }
+  .story { display: grid; gap: 10px; max-width: 44ch; padding-top: 14px; border-top: 1px solid var(--line); }
+.story p { font-family: var(--mono); font-size: 16px; line-height: 1.5; color: rgba(241,239,234,.86); }
+.story p:first-child { color: var(--ink); }
+.story .who { display: block; font-family: var(--display); font-weight: 700; font-stretch: 80%; font-size: 19px; line-height: 1.25; letter-spacing: -.01em; color: var(--ink); }
+.kicker i { font-style: italic; opacity: .75; }
+.lede { font-size: 14px; }
   .read > div { grid-template-columns: 1fr; gap: 2px; padding: 7px 0; }
   .read dt { font-size: 11px; padding: 0; }
   .read dd { font-size: 13.5px; }

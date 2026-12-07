@@ -18,7 +18,7 @@ No build step. Serve the folder (`python3 -m http.server`) and open `index.html`
 
 | # | Room | Work | Headline |
 | --- | --- | --- | --- |
-| 00 | Design studio | Who I am | I design it. Then I engineer how it gets made. |
+| 00 | Design studio | Readme | This is not a résumé. |
 | 01 | 3D print lab | Solus Robots | Ideas are cheap. Iterations aren't. |
 | 02 | Factory floor | Domio Sports | It isn't designed until it can be built. |
 | 03 | Bakery line | Weston Foods | Waste is a design problem. |
@@ -28,7 +28,7 @@ No build step. Serve the folder (`python3 -m http.server`) and open `index.html`
 | 07 | Stage | Live and brand work | Live gets one take. |
 | 08 | Studio after hours | Contact | Notice it. Measure it. Make it real. / The door's open. |
 
-Each room answers the same three things: the problem, how I saw it, what changed. One number per room.
+The copy is written as one simple story in four parts (making things, fixing things, reading people, the next room): short lines, a turn in every room, one number per room.
 
 ## Writing rules
 
