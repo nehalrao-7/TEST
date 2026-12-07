@@ -1,33 +1,41 @@
-# Nehal Rao
+# Nehal Rao, portfolio
 
-A general portfolio, quietly tuned for trends, innovation, brand and creative roles.
+A scroll walk through the rooms Nehal has worked in. Each room is a dense 3D point cloud (like a laser scan) built by hand in code. As you scroll, the points tear loose and rebuild into the next room.
 
-A field of dots gathers into everyday things as you scroll, so anyone gets it at a glance. One idea per screen.
+## Files
 
-| # | Scene | Dots form | Line |
-|---|---|---|---|
-| 00 | Hello | Scattered signals | I notice what's next. Then I make it real. |
-| 01 | Signal | Pizza slice | It starts small. |
-| 02 | Pattern | Network | Then the dots connect. |
-| 03 | Product | Sound wave | Then it becomes something real. |
-| 04 | Scale | T-shirt | Then everyone wants one. |
-| 05 | Culture | Microphone | I work where culture happens. |
-| 06 | What I bring | Light bulb | How I work. |
-| 07 | Record | Box | Ten years. One habit: notice first. |
-| 08 | Next | One orange dot | One more thing. I'm available. |
+| File | What it does |
+| --- | --- |
+| `index.html` | Page structure and all copy |
+| `css/studio.css` | Type, layout, scrim, grain |
+| `js/rooms.js` | Every room, built from boxes, cylinders and spheres, then baked into coloured, lit points |
+| `js/scan.js` | Three.js renderer: one cloud of points that morphs between rooms, camera, fog, pointer push |
+| `js/story.js` | Maps scroll position to rooms, the guide, copy reveal, clock, copy-email |
+
+No build step. Serve the folder (`python3 -m http.server`) and open `index.html`. Add `?n=120000` to the URL to change the point count.
+
+## The journey
+
+| # | Room | Work | Headline |
+| --- | --- | --- | --- |
+| 00 | Design studio | Who I am | I design it. Then I engineer how it gets made. |
+| 01 | 3D print lab | Solus Robots | Ideas are cheap. Iterations aren't. |
+| 02 | Factory floor | Domio Sports | It isn't designed until it can be built. |
+| 03 | Bakery line | Weston Foods | Waste is a design problem. |
+| 04 | Distribution centre | Loblaw | Measure the work before you change it. |
+| 05 | Print shop | Icy Studios | Make it when it sells. Not before. |
+| 06 | Restaurant | National pizza chain | The best trend report is the sales report. |
+| 07 | Stage | Live and brand work | Live gets one take. |
+| 08 | Studio after hours | Contact | Notice it. Measure it. Make it real. / The door's open. |
+
+Each room answers the same three things: the problem, how I saw it, what changed. One number per room.
 
 ## Writing rules
-- Every claim comes from the master CV (Dec 5, 2026).
-- No em dashes. BOLO is listed as Creative Advisor.
-- No role-specific words on the page. The tailoring lives in what's emphasised: food and culture signals, storytelling, commercial results.
-- Left out: Pizza Depot store count and dollar figures (confidential), anything on the CV's "verify before sending" list, and the phone number.
+
+- No em dashes. Never "forager". BOLO is "Creative Advisor".
+- Nothing goes on the site that is not in the master CV first.
+- Client figures for the pizza chain (store count, budgets, sales totals) stay off.
 
 ## To do
-- [ ] Add the résumé PDF at `assets/Nehal-Rao-Resume.pdf`
-- [ ] Confirm the tandoori and paneer insight is fine to show publicly
 
-## Run locally
-```bash
-cd portfolio && python3 -m http.server 8000
-```
-Files: `index.html` (all copy) · `js/dots.js` (the dot shapes) · `js/story.js` (scroll to scenes) · `css/studio.css`.
+- Add `assets/Nehal-Rao-Resume.pdf` (the link is live, the file is missing).

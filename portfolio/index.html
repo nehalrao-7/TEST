@@ -4,152 +4,167 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Nehal Rao</title>
-  <meta name="description" content="Nehal Rao. I notice what's next, then I make it real. Food, culture, brands and products." />
-  <meta name="theme-color" content="#f4f2ee" />
+  <meta name="description" content="Nehal Rao. Designer and industrial engineer. A walk through the rooms where I learned to design things and engineer how they get made." />
+  <meta name="theme-color" content="#0d0c0b" />
   <meta property="og:title" content="Nehal Rao" />
-  <meta property="og:description" content="I notice what's next. Then I make it real." />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23f4f2ee'/%3E%3Ccircle cx='22' cy='32' r='9' fill='%23111'/%3E%3Ccircle cx='44' cy='32' r='9' fill='%23ff4f2e'/%3E%3C/svg%3E" />
+  <meta property="og:description" content="I design it. Then I engineer how it gets made." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230d0c0b'/%3E%3Ccircle cx='22' cy='32' r='9' fill='%23f1efea'/%3E%3Ccircle cx='44' cy='32' r='9' fill='%23ff4f2e'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/studio.css" />
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
 </head>
 <body>
-  <div class="word" aria-hidden="true"><span class="word__in">NEHAL RAO</span></div>
-  <canvas id="stage" aria-label="Dots that gather into everyday things: a pizza slice, a network, a sound wave, a T-shirt, a microphone, a light bulb, a box and one orange dot"></canvas>
-  <div class="curtain" aria-hidden="true"><span class="label">Loading</span></div>
+  <canvas id="stage" aria-label="A point-cloud walk through the rooms Nehal has worked in: a design studio, a 3D print lab, a factory floor, a bakery line, a distribution centre, a print shop, a restaurant and a concert stage"></canvas>
+  <div class="scrim" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="curtain" aria-hidden="true"><span class="label">Scanning the rooms</span></div>
 
   <header class="bar label">
     <a href="#hello">Nehal Rao</a>
-    <span class="bar__mid">Portfolio 2026</span>
+    <span class="bar__mid" data-room>Design studio</span>
     <a href="#next" class="bar__avail"><i></i>Available</a>
   </header>
 
-  <nav class="guide label" aria-label="Scenes">
+  <nav class="guide label" aria-label="Rooms">
     <span class="guide__track" aria-hidden="true"><span class="guide__fill"></span></span>
     <ol class="guide__list"></ol>
   </nav>
 
   <main>
-    <section class="scene scene--hello" id="hello" data-label="Hello">
+    <section class="scene scene--hello" id="hello" data-label="Hello" data-room="Design studio">
       <div class="frame">
-        <p class="corner tl label">Creative &middot; Strategist &middot; Maker</p>
-        <p class="corner tr label">00 / 08</p>
-        <h1 class="line">I notice what's next.<br>Then I make it real.</h1>
-        <p class="corner bl label">Nehal Rao, Toronto</p>
-        <p class="corner br label scroll"><span></span>Scroll</p>
-      </div>
-    </section>
-
-    <section class="scene scene--line" id="signal" data-label="Signal">
-      <div class="frame">
-        <p class="corner tl label">Signal &middot; Food</p>
-        <p class="corner tr label">01 / 08</p>
-        <h2 class="line">It starts small.</h2>
-        <p class="corner bl label">Across a 50+ store pizza chain, tandoori and paneer outsold everything. The menu followed.</p>
-      </div>
-    </section>
-
-    <section class="scene" id="pattern" data-label="Pattern">
-      <div class="frame">
-        <p class="corner tl label">Pattern</p>
-        <p class="corner tr label">02 / 08</p>
-        <h2 class="line">Then the dots<br>connect.</h2>
-        <p class="corner bl label">Halal menus. Heritage brands. Fusion pizza. One shift, showing up everywhere.</p>
-      </div>
-    </section>
-
-    <section class="scene" id="product" data-label="Product">
-      <div class="frame">
-        <p class="corner tl label">Product &middot; Domio Sports</p>
-        <p class="corner tr label">03 / 08</p>
-        <h2 class="line">Then it becomes<br>something real.</h2>
-        <p class="corner bl label">Domio Pro. From prototype to mass production. $1M+ crowdfunded.</p>
-      </div>
-    </section>
-
-    <section class="scene scene--production" id="scale" data-label="Scale">
-      <div class="frame">
-        <p class="corner tl label">Scale &middot; Icy Studios</p>
-        <p class="corner tr label">04 / 08</p>
-        <p class="count"><span data-count>0</span><small class="label">First year</small></p>
-        <h2 class="line">Then everyone<br>wants one.</h2>
-        <p class="corner bl label">A streetwear brand, from $0 to $1M+ in its first year.</p>
-      </div>
-    </section>
-
-    <section class="scene scene--opened" id="culture" data-label="Culture">
-      <div class="frame frame--record">
-        <p class="corner tl label">Culture &middot; Creative production</p>
-        <p class="corner tr label">05 / 08</p>
-        <div class="opened">
-          <ul class="clients">
-            <li>Diljit Dosanjh</li>
-            <li>Billboard Canada <small class="label">Women In Music</small></li>
-            <li>Amazon Prime Video <small class="label">TIFF</small></li>
-            <li>Microsoft</li>
-            <li>Simons</li>
-            <li>Pizza Depot</li>
-          </ul>
-          <h2 class="line">I work where<br>culture happens.</h2>
+        <div class="copy">
+          <p class="kicker label">Designer &middot; Engineer &middot; Producer</p>
+          <h1 class="head">I design it.<br>Then I engineer how it gets made.</h1>
+          <p class="lede">Self-taught designer since 12. Industrial engineer by training. Ten years across studios, factories, kitchens and stages. Same habit in every room: find the real problem, measure it, build the fix.</p>
         </div>
-        <p class="corner bl label">Crowds of 50,000+. Merch, stages, launches. Concept to delivery.</p>
+        <p class="cue label"><span></span>Scroll to walk through</p>
       </div>
     </section>
 
-    <section class="scene scene--record" id="bring" data-label="What I bring">
-      <div class="frame frame--record">
-        <p class="corner tl label">What I bring</p>
-        <p class="corner tr label">06 / 08</p>
-        <div class="record">
-          <h2 class="line">How I work.</h2>
-          <ol class="tracks">
-            <li><span class="label">01</span><b>Curious by default</b><em>Self-taught designer since 12</em></li>
-            <li><span class="label">02</span><b>Close to culture</b><em>Music, film, food, fashion</em></li>
-            <li><span class="label">03</span><b>Early to signals</b><em>I read the sales, not just the reports</em></li>
-            <li><span class="label">04</span><b>Connects the dots</b><em>Engineer, designer, operator</em></li>
-            <li><span class="label">05</span><b>Tells the story</b><em>Brands, campaigns, content series</em></li>
-            <li><span class="label">06</span><b>Thinks commercially</b><em>Two $1M+ launches</em></li>
-          </ol>
-        </div>
-        <p class="corner bl label">Food, culture and people. Where they meet is where I work.</p>
-      </div>
-    </section>
-
-    <section class="scene scene--record" id="record" data-label="Record">
-      <div class="frame frame--record">
-        <p class="corner tl label">Record</p>
-        <p class="corner tr label">07 / 08</p>
-        <div class="record">
-          <h2 class="line">Ten years.<br>One habit: notice first.</h2>
-          <ol class="tracks">
-            <li><span class="label">01</span><b>Creative Advisor</b><em>BOLO &middot; 2021 to now</em></li>
-            <li><span class="label">02</span><b>Creative Producer</b><em>Independent &middot; 2019 to now</em></li>
-            <li><span class="label">03</span><b>Design Director</b><em>Icy Studios</em></li>
-            <li><span class="label">04</span><b>Industrial Engineering</b><em>Loblaw Companies</em></li>
-            <li><span class="label">05</span><b>Product and Launch</b><em>Domio Sports</em></li>
-            <li><span class="label">06</span><b>Food waste cut 60%</b><em>Weston Foods</em></li>
-            <li><span class="label">07</span><b>1st of 187 teams</b><em>Hack Princeton</em></li>
-          </ol>
-        </div>
-        <p class="corner bl label">B.Eng Industrial Engineering, Toronto Metropolitan University</p>
-      </div>
-    </section>
-
-    <section class="scene scene--next" id="next" data-label="Next">
+    <section class="scene" id="lab" data-label="Print lab" data-room="3D print lab">
       <div class="frame">
-        <p class="corner tl label">Next</p>
-        <p class="corner tr label">08 / 08</p>
-        <div class="finale">
-          <h2 class="line finale__a">One more thing.</h2>
+        <div class="copy">
+          <p class="kicker label"><b>01</b>The print lab &middot; Solus Robots</p>
+          <h2 class="head">Ideas are cheap.<br>Iterations aren't.</h2>
+          <dl class="read">
+            <div><dt class="label">The problem</dt><dd>A 12-piece humanoid robot housing. Every change meant another long print.</dd></div>
+            <div><dt class="label">How I saw it</dt><dd>The team that loops fastest wins. Fix the loop, not just the part.</dd></div>
+            <div><dt class="label">What changed</dt><dd>Designed the housing in SolidWorks and rebuilt the print workflow around it.</dd></div>
+          </dl>
+        </div>
+        <p class="stat"><b>30%</b><span class="label">less print time</span></p>
+      </div>
+    </section>
+
+    <section class="scene" id="factory" data-label="Factory" data-room="Factory floor">
+      <div class="frame">
+        <div class="copy">
+          <p class="kicker label"><b>02</b>The factory floor &middot; Domio Sports</p>
+          <h2 class="head">It isn't designed until it can be built.</h2>
+          <dl class="read">
+            <div><dt class="label">The problem</dt><dd>A 3D prototype that worked once. Backers waiting on thousands.</dd></div>
+            <div><dt class="label">How I saw it</dt><dd>Design for the assembly line from day one. DFM, DFA and testing before tooling, not after.</dd></div>
+            <div><dt class="label">What changed</dt><dd>Domio Pro went from prototype to mass production and shipped to customers worldwide.</dd></div>
+          </dl>
+        </div>
+        <p class="stat"><b>$1M+</b><span class="label">crowdfunded</span></p>
+      </div>
+    </section>
+
+    <section class="scene" id="bakery" data-label="Bakery line" data-room="Bakery line">
+      <div class="frame">
+        <div class="copy">
+          <p class="kicker label"><b>03</b>The bakery line &middot; Weston Foods</p>
+          <h2 class="head">Waste is a design problem.</h2>
+          <dl class="read">
+            <div><dt class="label">The problem</dt><dd>Good bread was being lost on the packaging line, every week.</dd></div>
+            <div><dt class="label">How I saw it</dt><dd>Time-study the line until the loss has an address.</dd></div>
+            <div><dt class="label">What changed</dt><dd>Designed and built a conveyor diverter. 1,200 kg less waste a week, plus 72 labour hours saved.</dd></div>
+          </dl>
+        </div>
+        <p class="stat"><b>60%</b><span class="label">less food waste</span></p>
+      </div>
+    </section>
+
+    <section class="scene" id="warehouse" data-label="Warehouse" data-room="Distribution centre">
+      <div class="frame">
+        <div class="copy">
+          <p class="kicker label"><b>04</b>The distribution centre &middot; Loblaw</p>
+          <h2 class="head">Measure the work before you change it.</h2>
+          <dl class="read">
+            <div><dt class="label">The problem</dt><dd>Labour is the biggest cost in a warehouse, and the hardest one to see.</dd></div>
+            <div><dt class="label">How I saw it</dt><dd>Time studies first. Opinions second.</dd></div>
+            <div><dt class="label">What changed</dt><dd>Engineered labour standards for 5,000+ people. Store-level process fixes worth $100K+.</dd></div>
+          </dl>
+        </div>
+        <p class="stat"><b>20+</b><span class="label">distribution centres</span></p>
+      </div>
+    </section>
+
+    <section class="scene" id="printshop" data-label="Print shop" data-room="Print shop">
+      <div class="frame">
+        <div class="copy">
+          <p class="kicker label"><b>05</b>The print shop &middot; Icy Studios</p>
+          <h2 class="head">Make it when it sells. Not before.</h2>
+          <dl class="read">
+            <div><dt class="label">The problem</dt><dd>A vintage resale brand, capped by whatever it could find.</dd></div>
+            <div><dt class="label">How I saw it</dt><dd>Own the press. Print on demand. Let every drop be a test.</dd></div>
+            <div><dt class="label">What changed</dt><dd>Brought production in-house, wired live orders straight to the printers, designed 100+ graphics.</dd></div>
+          </dl>
+        </div>
+        <p class="stat"><b>$0 to $1M+</b><span class="label">in the first year</span></p>
+      </div>
+    </section>
+
+    <section class="scene" id="restaurant" data-label="Restaurant" data-room="Restaurant">
+      <div class="frame">
+        <div class="copy">
+          <p class="kicker label"><b>06</b>The restaurant &middot; A national pizza chain</p>
+          <h2 class="head">The best trend report is the sales report.</h2>
+          <dl class="read">
+            <div><dt class="label">The problem</dt><dd>Menus and campaigns built on what people say they want.</dd></div>
+            <div><dt class="label">How I saw it</dt><dd>Read item-level delivery sales across the network. Watch what people actually order.</dd></div>
+            <div><dt class="label">What changed</dt><dd>Tandoori and paneer pizzas led everything. The menu and campaigns followed, then a fully halal sister-brand menu from existing supply.</dd></div>
+          </dl>
+        </div>
+        <p class="stat"><b>#1</b><span class="label">tandoori and paneer</span></p>
+      </div>
+    </section>
+
+    <section class="scene" id="live" data-label="Stage" data-room="Stage">
+      <div class="frame">
+        <div class="copy">
+          <p class="kicker label"><b>07</b>The stage &middot; Live and brand work</p>
+          <h2 class="head">Live gets one take.</h2>
+          <dl class="read">
+            <div><dt class="label">The problem</dt><dd>50,000+ people. One night. No reshoots.</dd></div>
+            <div><dt class="label">How I saw it</dt><dd>Run a show like a factory. One plan for merch, digital, partners and fulfillment.</dd></div>
+            <div><dt class="label">Who for</dt><dd class="who">Diljit Dosanjh &middot; Billboard Canada &middot; Amazon Prime Video at TIFF &middot; Microsoft &middot; Simons</dd></div>
+          </dl>
+        </div>
+        <p class="stat"><b>50,000+</b><span class="label">in the crowd</span></p>
+      </div>
+    </section>
+
+    <section class="scene scene--next" id="next" data-label="Next" data-room="Design studio, after hours">
+      <div class="frame">
+        <div class="copy finale">
+          <div class="finale__a">
+            <p class="kicker label">Every room taught me the same thing</p>
+            <h2 class="head">Notice it. Measure it. Make it real.</h2>
+          </div>
           <div class="finale__b">
-            <h2 class="line">I'm available.</h2>
+            <p class="kicker label">Next room</p>
+            <h2 class="head">The door's open.</h2>
             <button type="button" class="cta" data-copy="nehal.p.rao@gmail.com"><span>nehal.p.rao@gmail.com</span><small class="label">Click to copy</small></button>
             <p class="links label"><a href="https://www.linkedin.com/in/nehalrao" target="_blank" rel="noopener">LinkedIn&nbsp;&#8599;</a><a href="assets/Nehal-Rao-Resume.pdf" target="_blank" rel="noopener">R&eacute;sum&eacute;&nbsp;&#8599;</a></p>
+            <p class="now label">Creative Advisor, BOLO &middot; Independent creative producer &middot; B.Eng Industrial Engineering, TMU &middot; Hack Princeton, 1st of 187</p>
           </div>
         </div>
-        <p class="corner bl label">Toronto <span data-clock>--:--</span></p>
-        <p class="corner br label">&copy; 2026 Nehal Rao</p>
+        <p class="stat stat--clock"><b data-clock>--:--</b><span class="label">Toronto &middot; &copy; 2026 Nehal Rao</span></p>
       </div>
     </section>
   </main>
