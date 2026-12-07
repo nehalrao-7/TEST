@@ -13,7 +13,8 @@ const sections = $$(".scene");
 const rooms = sections.map((s) => ROOM_OF[s.id]);
 
 let scan = null;
-try { scan = createScan($("#stage"), { reduced, rooms }); }
+const lift = () => document.body.classList.add("is-ready");
+try { scan = createScan($("#stage"), { reduced, rooms, onReady: () => setTimeout(lift, reduced ? 0 : 300) }); }
 catch (e) { console.warn("WebGL unavailable", e); document.body.classList.add("no-gl"); }
 
 // ---------- guide ----------
@@ -71,7 +72,7 @@ function frame() {
 }
 
 // ---------- intro ----------
-setTimeout(() => document.body.classList.add("is-ready"), reduced ? 0 : 700);
+setTimeout(lift, scan ? 9000 : 0); // never leave the curtain down
 
 // ---------- copy email + clock ----------
 document.addEventListener("click", async (e) => {

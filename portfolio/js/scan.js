@@ -4,6 +4,8 @@
 import * as THREE from "three";
 import { ROOMS, bakeRoom, ACCENT } from "./rooms.js";
 
+
+
 const VERT = /* glsl */ `
   attribute vec3 aPosA; attribute vec3 aPosB;
   attribute vec3 aColA; attribute vec3 aColB;
@@ -41,8 +43,8 @@ const VERT = /* glsl */ `
     gl_Position = c;
 
     float acc = mix(aFlgA.x, aFlgB.x, t);
-    float dsz = mix(aFlgA.z, aFlgB.z, t) * (0.8 + aSeed.z * 0.4) * (1.0 + acc * 0.15 + mid * 0.5);
-    gl_PointSize = clamp(dsz * uScale / -mv.z, 1.1, 7.0);
+    float dsz = mix(aFlgA.z, aFlgB.z, t) * 0.1 * (0.85 + aSeed.z * 0.3) * (1.0 + acc * 0.1 + mid * 0.6);
+    gl_PointSize = clamp(dsz * uScale / -mv.z, 1.0, 8.0);
 
     vec3 col = mix(aColA, aColB, t);
     col = mix(col, uAccent, acc * (0.08 + 0.08 * sin(uTime * 2.0 + ph)));
@@ -61,28 +63,47 @@ const FRAG = /* glsl */ `
     gl_FragColor = vec4(mix(vCol, uBg, vFog), 1.0);
   }`;
 
-export function createScan(canvas, { reduced = false, rooms, count } = {}) {
+export function createScan(canvas, { reduced = false, rooms, count, onReady } = {}) {
+  let ready = false;
   const phone = matchMedia("(max-width: 760px)").matches;
   const q = new URLSearchParams(location.search);
-  const N = +q.get("n") || count || (phone ? 90000 : 240000);
+  const N = +q.get("n") || count || (phone ? 220000 : 650000);
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, phone ? 2 : 1.75));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 200);
 
-  // ---------- bake on demand, keep them all ----------
-  const cache = new Map();
-  const get = (name) => { if (!cache.has(name)) cache.set(name, bakeRoom(name, N)); return cache.get(name); };
+  // ---------- rooms are baked off the main thread, a few kept at a time ----------
+  const cache = new Map(), pending = new Set();
+  let worker = null;
+  try {
+    worker = new Worker(new URL("./bake-worker.js", import.meta.url), { type: "module" });
+    worker.onmessage = (e) => { const { name, pos, col, flg } = e.data; pending.delete(name); cache.set(name, { pos, col, flg, used: performance.now() }); };
+    worker.onerror = () => { worker = null; };
+  } catch { worker = null; }
+  function want(name) {
+    if (!name || cache.has(name) || pending.has(name)) return;
+    if (worker) { pending.add(name); worker.postMessage({ name, N }); }
+    else cache.set(name, { ...bakeRoom(name, N), used: performance.now() });
+  }
+  function prune(keep) {
+    if (cache.size <= 5) return;
+    [...cache.entries()].filter(([n]) => !keep.includes(n)).sort((a, b) => a[1].used - b[1].used)
+      .slice(0, cache.size - 5).forEach(([n]) => cache.delete(n));
+  }
 
   const geo = new THREE.BufferGeometry();
-  const attr = (name, size) => { const a = new THREE.BufferAttribute(new Float32Array(N * size), size); a.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(name, a); return a; };
-  const A = { pos: attr("aPosA", 3), col: attr("aColA", 3), flg: attr("aFlgA", 3) };
-  const B = { pos: attr("aPosB", 3), col: attr("aColB", 3), flg: attr("aFlgB", 3) };
+  const attr = (name, size, bytes) => {
+    const a = new THREE.BufferAttribute(bytes ? new Uint8Array(N * size) : new Float32Array(N * size), size, !!bytes);
+    a.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(name, a); return a;
+  };
+  const A = { pos: attr("aPosA", 3), col: attr("aColA", 3, 1), flg: attr("aFlgA", 3, 1) };
+  const B = { pos: attr("aPosB", 3), col: attr("aColB", 3, 1), flg: attr("aFlgB", 3, 1) };
   geo.setAttribute("position", A.pos);
-  const seed = new Float32Array(N * 4);
-  for (let i = 0; i < N * 4; i++) seed[i] = Math.random();
-  geo.setAttribute("aSeed", new THREE.BufferAttribute(seed, 4));
+  const seed = new Uint8Array(N * 4);
+  for (let i = 0; i < seed.length; i++) seed[i] = (Math.random() * 256) | 0;
+  geo.setAttribute("aSeed", new THREE.BufferAttribute(seed, 4, true));
 
   const uni = {
     uT: { value: 0 }, uTime: { value: 0 }, uScale: { value: 1 },
@@ -96,10 +117,12 @@ export function createScan(canvas, { reduced = false, rooms, count } = {}) {
 
   let pa = null, pb = null;
   function load(slot, name) {
-    const d = get(name);
+    const d = cache.get(name);
+    if (!d) { want(name); return false; }
+    d.used = performance.now();
     slot.pos.array.set(d.pos); slot.col.array.set(d.col); slot.flg.array.set(d.flg);
     slot.pos.needsUpdate = slot.col.needsUpdate = slot.flg.needsUpdate = true;
-    return d;
+    return true;
   }
 
   // ---------- size ----------
@@ -123,7 +146,6 @@ export function createScan(canvas, { reduced = false, rooms, count } = {}) {
   // ---------- state from the story ----------
   const st = { a: rooms[0], b: rooms[0], t: 0, f: 0 };
   const cur = { t: 0, f: 0 };
-  const v3 = (a) => new THREE.Vector3(...a);
   const tmp = { p: new THREE.Vector3(), l: new THREE.Vector3(), p2: new THREE.Vector3(), l2: new THREE.Vector3() };
   const bg = new THREE.Color();
 
@@ -143,10 +165,15 @@ export function createScan(canvas, { reduced = false, rooms, count } = {}) {
     m.sx += (m.x * m.on - m.sx) * 0.04; m.sy += (m.y * m.on - m.sy) * 0.04;
     uni.uPush.value += (m.on - uni.uPush.value) * 0.08;
 
-    if (pa !== st.a) { load(A, st.a); pa = st.a; }
-    if (pb !== st.b) { load(B, st.b); pb = st.b; }
+    if (pa !== st.a && load(A, st.a)) { pa = st.a; if (!ready) { ready = true; onReady?.(); } }
+    if (pb !== st.b && load(B, st.b)) pb = st.b;
+    // look ahead: the rooms either side are baked before you get there
+    const i = rooms.indexOf(st.a);
+    [rooms[i], rooms[i + 1], rooms[i + 2], rooms[i - 1]].forEach(want);
+    prune([pa, pb, rooms[i], rooms[i + 1], rooms[i + 2], rooms[i - 1]]);
 
-    const t = cur.t;
+    // until the next room is baked, hold this one
+    const t = pb === st.b ? cur.t : 0;
     uni.uT.value = t; uni.uTime.value = reduced ? 0 : time;
     // camera: from room A's view to room B's view, with the pointer as a gentle hand
     camFor(st.a, cur.f, tmp.p, tmp.l);
@@ -168,11 +195,7 @@ export function createScan(canvas, { reduced = false, rooms, count } = {}) {
     requestAnimationFrame(frame);
   }
 
-  // first room right away, the rest while the browser is idle
-  load(A, rooms[0]); load(B, rooms[0]); pa = pb = rooms[0];
-  const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 60));
-  const queue = rooms.slice(1);
-  (function next() { const n = queue.shift(); if (!n) return; idle(() => { get(n); next(); }); })();
+  want(rooms[0]); want(rooms[1]);
   frame();
 
   return {

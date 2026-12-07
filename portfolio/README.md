@@ -12,7 +12,7 @@ A scroll walk through the rooms Nehal has worked in. Each room is a dense 3D poi
 | `js/scan.js` | Three.js renderer: one cloud of points that morphs between rooms, camera, fog, pointer push |
 | `js/story.js` | Maps scroll position to rooms, the guide, copy reveal, clock, copy-email |
 
-No build step. Serve the folder (`python3 -m http.server`) and open `index.html`. Add `?n=120000` to the URL to change the point count.
+No build step. Serve the folder (`python3 -m http.server`) and open `index.html`. Rooms are baked in a Web Worker (`js/bake-worker.js`), about 650,000 points on desktop and 220,000 on phones. Add `?n=300000` to the URL to change the count.
 
 ## The journey
 

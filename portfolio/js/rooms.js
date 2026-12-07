@@ -159,7 +159,7 @@ class Builder {
     for (const s of this.s) {
       const want = (s.a / W) * M, n = Math.floor(want) + (r() < want % 1 ? 1 : 0);
       // dot size follows how densely this surface is sampled, so sparse walls still read as solid
-      const dot = Math.min(0.09, Math.sqrt(W / (M * s.w)) * 0.82) * s.size;
+      const dot = Math.min(0.06, Math.sqrt(W / (M * s.w)) * 0.76) * s.size;
       for (let j = 0; j < n && k < cap; j++) {
         let c = null;
         for (let tries = 0; tries < 6 && !c; tries++) { s.fn(r, P); c = typeof s.col === "function" ? s.col(P, r) : s.col; }
@@ -174,7 +174,7 @@ class Builder {
             const ndl = Math.max(0, (P.nx * dx + P.ny * dy + P.nz * dz) / d * 0.8 + 0.2), att = l.i / (1 + d2 / l.r2) * ndl;
             lr += l.c[0] * att; lg += l.c[1] * att; lb += l.c[2] * att;
           }
-          const ao = P.ny > 0.9 ? 1 : 0.62 + 0.38 * Math.min(1, P.y / 0.6), g = ao * (0.95 + 0.1 * r());
+          const ao = P.ny > 0.9 ? 1 : 0.62 + 0.38 * Math.min(1, P.y / 0.6), g = ao * (0.97 + 0.06 * r());
           R = c[0] * lr * g; G = c[1] * lg * g; B = c[2] * lb * g;
         }
         // soft shoulder so highlights roll off instead of clipping
@@ -642,8 +642,17 @@ export const ROOMS = {
   studioNight:{ build: (b) => studio(b, true), cam: { pos: [2.4, 1.7, 5.6], look: [1.2, 1.2, -5] }, bg: [0.03, 0.03, 0.045], fog: [6, 16] },
 };
 
+// packed for the GPU: positions as floats, colour and flags as bytes
 export function bakeRoom(name, N, seed = 7) {
   const b = new Builder(seed + name.length * 101);
   ROOMS[name].build(b);
-  return b.bake(N);
+  const d = b.bake(N);
+  const col = new Uint8Array(N * 3), flg = new Uint8Array(N * 3);
+  for (let i = 0; i < N * 3; i++) col[i] = Math.max(0, Math.min(255, Math.round(d.col[i] * 255)));
+  for (let i = 0; i < N; i++) {
+    flg[i * 3] = d.flg[i * 3] ? 255 : 0;
+    flg[i * 3 + 1] = d.flg[i * 3 + 1] ? 255 : 0;
+    flg[i * 3 + 2] = Math.min(255, Math.round((d.flg[i * 3 + 2] / 0.1) * 255));
+  }
+  return { pos: d.pos, col, flg };
 }
