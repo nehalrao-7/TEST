@@ -4,10 +4,10 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Nehal Rao</title>
-  <meta name="description" content="Nehal Rao. This is not a résumé. A simple story about the rooms where ideas become real things." />
+  <meta name="description" content="Nehal Rao. This is not a résumé. A walk through the rooms where ideas became real things." />
   <meta name="theme-color" content="#0d0c0b" />
   <meta property="og:title" content="Nehal Rao" />
-  <meta property="og:description" content="This is not a résumé. This is just a simple story." />
+  <meta property="og:description" content="This is not a résumé. It's a walk through the rooms where ideas became real things." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230d0c0b'/%3E%3Ccircle cx='22' cy='32' r='9' fill='%23f1efea'/%3E%3Ccircle cx='44' cy='32' r='9' fill='%23ff4f2e'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,166 +16,135 @@
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
 </head>
 <body>
-  <canvas id="stage" aria-label="A point-cloud walk through the rooms Nehal has worked in: a design studio, a 3D print lab, a factory floor, a bakery line, a distribution centre, a print shop, a restaurant and a concert stage"></canvas>
-  <div class="scrim" aria-hidden="true"></div>
-  <div class="curtain" aria-hidden="true"><span class="label">Scanning the rooms</span></div>
+  <canvas id="stage" aria-label="A walk through the rooms Nehal has worked in: a design studio, a 3D print lab, a factory floor, a bakery line, a distribution centre, a print shop, a restaurant and a concert stage"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="curtain" aria-hidden="true"><span class="label">Building the first room</span></div>
 
   <header class="bar label">
-    <a href="#hello">Nehal Rao</a>
-    <span class="bar__mid" data-room>Design studio</span>
-    <a href="#next" class="bar__avail"><i></i>Available</a>
+    <button type="button" data-go="0">Nehal Rao</button>
+    <span class="bar__mid"><span data-num>00 / 08</span><span data-here>Design studio</span></span>
+    <button type="button" data-go="8" class="bar__avail"><i></i>Available</button>
   </header>
 
-  <nav class="guide label" aria-label="Rooms">
-    <span class="guide__track" aria-hidden="true"><span class="guide__fill"></span></span>
-    <ol class="guide__list"></ol>
-  </nav>
+  <nav class="guide label" aria-label="Rooms"><ol class="guide__list"></ol></nav>
 
-  <main>
-    <section class="scene scene--hello" id="hello" data-label="Readme" data-room="Design studio">
-      <div class="frame">
-        <div class="copy">
-          <p class="kicker label">Readme &middot; Nehal Rao</p>
-          <h1 class="head">This is not a r&eacute;sum&eacute;.</h1>
-          <div class="story">
-            <p>This is just a simple story.</p>
-            <p>It's about rooms. The ones where an idea stops being an idea and becomes a real thing.</p>
-            <p>Some had 3D printers. Some had ovens. One had 50,000 people in it.</p>
-            <p>Walk through them with me.</p>
-          </div>
+  <main class="rooms">
+    <article class="room" data-room="Design studio" data-label="Readme" data-pos="ml">
+      <div class="copy">
+        <p class="kicker label">Readme &middot; Nehal Rao</p>
+        <h1 class="head">This is not a r&eacute;sum&eacute;.</h1>
+        <div class="story">
+          <p>It's a walk through the rooms where my ideas became real things.</p>
+          <p>Come in.</p>
         </div>
-        <p class="cue label"><span></span>Scroll to begin</p>
       </div>
-    </section>
+    </article>
 
-    <section class="scene" id="lab" data-label="Print lab" data-room="3D print lab">
-      <div class="frame">
-        <div class="copy">
-          <p class="kicker label"><b>Part 01</b>Making things <i>(how it started)</i></p>
-          <h2 class="head">Remember the first time a drawing became something you could hold?</h2>
-          <div class="story">
-            <p>It feels like magic. It isn't.</p>
-            <p>At Solus Robots it was a 12-piece robot housing, designed in SolidWorks. Every change meant another long print. Another wait.</p>
-            <p>So I stopped fixing the part. I fixed the loop.</p>
-          </div>
+    <article class="room" data-room="3D print lab" data-label="Print lab" data-pos="tl" data-stat="br">
+      <div class="copy">
+        <p class="kicker label"><b>01</b>Making things <i>(Solus Robots)</i></p>
+        <h2 class="head">Ideas are cheap. Iterations aren't.</h2>
+        <div class="story">
+          <p>A 12-piece robot housing. Every change, another long print.</p>
+          <p>So I fixed the loop, not the part.</p>
         </div>
-        <p class="stat"><b>30%</b><span class="label">less print time</span></p>
       </div>
-    </section>
+      <p class="stat"><b>30%</b><span class="label">less print time</span></p>
+    </article>
 
-    <section class="scene" id="factory" data-label="Factory" data-room="Factory floor">
-      <div class="frame">
-        <div class="copy">
-          <p class="kicker label"><b>Part 01</b>Making things <i>(the hard part)</i></p>
-          <h2 class="head">A prototype works once. A product works every time.</h2>
-          <div class="story">
-            <p>Domio Pro was a 3D prototype with backers waiting. The drawing was done. The real work wasn't.</p>
-            <p>So I designed for the assembly line, not the render. DFM. DFA. Testing. Then tooling.</p>
-            <p>Then mass production. Then customers around the world.</p>
-          </div>
+    <article class="room" data-room="Factory floor" data-label="Factory" data-pos="tr" data-stat="bl">
+      <div class="copy">
+        <p class="kicker label"><b>02</b>Making things <i>(Domio Sports)</i></p>
+        <h2 class="head">A prototype works once. A product works every time.</h2>
+        <div class="story">
+          <p>Domio Pro was designed for the assembly line, not the render.</p>
+          <p>Prototype to mass production.</p>
         </div>
-        <p class="stat"><b>$1M+</b><span class="label">crowdfunded</span></p>
       </div>
-    </section>
+      <p class="stat"><b>$1M+</b><span class="label">crowdfunded</span></p>
+    </article>
 
-    <section class="scene" id="bakery" data-label="Bakery line" data-room="Bakery line">
-      <div class="frame">
-        <div class="copy">
-          <p class="kicker label"><b>Part 02</b>Fixing things <i>(the unglamorous part)</i></p>
-          <h2 class="head">Nobody writes songs about conveyors.</h2>
-          <div class="story">
-            <p>But that's where the waste was. Good bread, lost on a Weston Foods packaging line, every single week.</p>
-            <p>Enter the villain: a problem nobody could point to.</p>
-            <p>I time-studied the line until the loss had an address. Then I designed and built a diverter. 1,200 kg a week, saved.</p>
-          </div>
+    <article class="room" data-room="Bakery line" data-label="Bakery" data-pos="bl" data-stat="tr">
+      <div class="copy">
+        <p class="kicker label"><b>03</b>Fixing things <i>(Weston Foods)</i></p>
+        <h2 class="head">Nobody writes songs about conveyors.</h2>
+        <div class="story">
+          <p>But that's where the bread was being lost.</p>
+          <p>I measured it. Then I built the fix.</p>
         </div>
-        <p class="stat"><b>60%</b><span class="label">less food waste</span></p>
       </div>
-    </section>
+      <p class="stat"><b>60%</b><span class="label">less food waste</span></p>
+    </article>
 
-    <section class="scene" id="warehouse" data-label="Warehouse" data-room="Distribution centre">
-      <div class="frame">
-        <div class="copy">
-          <p class="kicker label"><b>Part 02</b>Fixing things <i>(the invisible part)</i></p>
-          <h2 class="head">Opinions are loud. Stopwatches are honest.</h2>
-          <div class="story">
-            <p>Loblaw. 20+ distribution centres. 5,000+ people.</p>
-            <p>Labour was the biggest cost in the building, and the hardest one to see.</p>
-            <p>So I measured it first. Engineered labour standards. Then store-level fixes worth $100K+.</p>
-          </div>
+    <article class="room" data-room="Distribution centre" data-label="Warehouse" data-pos="tc" data-stat="br">
+      <div class="copy">
+        <p class="kicker label"><b>04</b>Fixing things <i>(Loblaw)</i></p>
+        <h2 class="head">Opinions are loud. Stopwatches are honest.</h2>
+        <div class="story">
+          <p>Labour standards for 20+ distribution centres and 5,000+ people.</p>
         </div>
-        <p class="stat"><b>20+</b><span class="label">distribution centres</span></p>
       </div>
-    </section>
+      <p class="stat"><b>$100K+</b><span class="label">in savings found</span></p>
+    </article>
 
-    <section class="scene" id="printshop" data-label="Print shop" data-room="Print shop">
-      <div class="frame">
-        <div class="copy">
-          <p class="kicker label"><b>Part 03</b>Reading people <i>(where it all meets)</i></p>
-          <h2 class="head">You can only sell what you can find. Unless you make it.</h2>
-          <div class="story">
-            <p>Icy Studios started in vintage resale. Every drop was capped by what we could dig up.</p>
-            <p>So we bought the press. Wired live orders straight to the printers. I designed 100+ graphics.</p>
-            <p>The brand stopped waiting. People kept buying.</p>
-          </div>
+    <article class="room" data-room="Print shop" data-label="Print shop" data-pos="bl" data-stat="tr">
+      <div class="copy">
+        <p class="kicker label"><b>05</b>Reading people <i>(Icy Studios)</i></p>
+        <h2 class="head">Don't wait for stock. Print it.</h2>
+        <div class="story">
+          <p>From vintage resale to our own press. 100+ graphics, orders straight to the printer.</p>
         </div>
-        <p class="stat"><b>$0 to $1M+</b><span class="label">in the first year</span></p>
       </div>
-    </section>
+      <p class="stat"><b>$0 to $1M+</b><span class="label">in year one</span></p>
+    </article>
 
-    <section class="scene" id="restaurant" data-label="Restaurant" data-room="Restaurant">
-      <div class="frame">
-        <div class="copy">
-          <p class="kicker label"><b>Part 03</b>Reading people <i>(what they actually do)</i></p>
-          <h2 class="head">People say one thing. Then they order another.</h2>
-          <div class="story">
-            <p>A national pizza chain. Everyone had a theory about the menu.</p>
-            <p>The delivery data had the answer. Tandoori and paneer pizzas led everything.</p>
-            <p>So the menu followed. The campaigns followed. Then I proposed a fully halal sister brand, built from what was already in the kitchen.</p>
-          </div>
+    <article class="room" data-room="Restaurant" data-label="Restaurant" data-pos="tl" data-stat="br">
+      <div class="copy">
+        <p class="kicker label"><b>06</b>Reading people <i>(a national pizza chain)</i></p>
+        <h2 class="head">People say one thing. Then they order another.</h2>
+        <div class="story">
+          <p>The delivery data said tandoori and paneer.</p>
+          <p>The menu listened.</p>
         </div>
-        <p class="stat"><b>#1</b><span class="label">tandoori and paneer</span></p>
       </div>
-    </section>
+      <p class="stat"><b>#1</b><span class="label">tandoori and paneer</span></p>
+    </article>
 
-    <section class="scene" id="live" data-label="Stage" data-room="Stage">
-      <div class="frame">
-        <div class="copy">
-          <p class="kicker label"><b>Part 03</b>Reading people <i>(all at once)</i></p>
-          <h2 class="head">Live gets one take.</h2>
-          <div class="story">
-            <p>50,000+ people. One night. No reshoots.</p>
-            <p>A show is just a factory with the lights down. Merch, digital, partners, fulfillment. One plan.</p>
-            <p><span class="who">Diljit Dosanjh &middot; Billboard Canada &middot; Amazon Prime Video at TIFF &middot; Microsoft &middot; Simons</span></p>
-          </div>
+    <article class="room" data-room="Stage" data-label="Stage" data-pos="bl" data-stat="tr">
+      <div class="copy">
+        <p class="kicker label"><b>07</b>Reading people <i>(all at once)</i></p>
+        <h2 class="head">Live gets one take.</h2>
+        <div class="story">
+          <p>One night. No reshoots. One plan for everything.</p>
+          <p class="who">Diljit Dosanjh &middot; Billboard Canada &middot; Amazon Prime Video &middot; Microsoft &middot; Simons</p>
         </div>
-        <p class="stat"><b>50,000+</b><span class="label">in the crowd</span></p>
       </div>
-    </section>
+      <p class="stat"><b>50,000+</b><span class="label">in the crowd</span></p>
+    </article>
 
-    <section class="scene scene--next" id="next" data-label="Next" data-room="Design studio, after hours">
-      <div class="frame">
-        <div class="copy finale">
-          <div class="finale__a">
-            <p class="kicker label">The end <i>(for now)</i></p>
-            <h2 class="head">Every room told the same story.</h2>
-            <div class="story"><p>An idea. A gap between the drawing and the real thing. Someone who closes it.</p></div>
-          </div>
-          <div class="finale__b">
-            <p class="kicker label"><b>Part 04</b>The next room <i>(the one we haven't built yet)</i></p>
-            <h2 class="head">That room is yours.</h2>
-            <div class="story"><p>You have the idea. I make it real. The door's open.</p></div>
-            <button type="button" class="cta" data-copy="nehal.p.rao@gmail.com"><span>nehal.p.rao@gmail.com</span><small class="label">Click to copy</small></button>
-            <p class="links label"><a href="https://www.linkedin.com/in/nehalrao" target="_blank" rel="noopener">LinkedIn&nbsp;&#8599;</a><a href="assets/Nehal-Rao-Resume.pdf" target="_blank" rel="noopener">R&eacute;sum&eacute;&nbsp;&#8599;</a></p>
-            <p class="now label">Creative Advisor, BOLO &middot; Independent creative producer &middot; B.Eng Industrial Engineering, TMU &middot; Hack Princeton, 1st of 187</p>
-          </div>
+    <article class="room room--last" data-room="Studio, after hours" data-label="Your room" data-pos="c">
+      <div class="copy">
+        <p class="kicker label">The end <i>(for now)</i></p>
+        <h2 class="head">Every room, the same story.</h2>
+        <div class="story">
+          <p>Notice it. Measure it. Make it real.</p>
+          <p class="big">Your room is next.</p>
         </div>
-        <p class="stat stat--clock"><b data-clock>--:--</b><span class="label">Toronto &middot; &copy; 2026 Nehal Rao</span></p>
+        <div class="contact">
+          <button type="button" class="cta" data-copy="nehal.p.rao@gmail.com"><span>nehal.p.rao@gmail.com</span><small class="label">Click to copy</small></button>
+          <p class="links label"><a href="https://www.linkedin.com/in/nehalrao" target="_blank" rel="noopener">LinkedIn&nbsp;&#8599;</a><a href="assets/Nehal-Rao-Resume.pdf" target="_blank" rel="noopener">R&eacute;sum&eacute;&nbsp;&#8599;</a><span>Toronto <b data-clock>--:--</b></span></p>
+          <p class="now label">Creative Advisor, BOLO &middot; Independent creative producer &middot; B.Eng Industrial Engineering, TMU</p>
+        </div>
       </div>
-    </section>
+    </article>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+  <footer class="walk label">
+    <button type="button" class="walk__prev" data-prev aria-label="Previous room">&larr;</button>
+    <button type="button" class="walk__next" data-next><span class="walk__k">Next room</span><span class="walk__to" data-to>3D print lab</span><span class="walk__arrow">&rarr;</span></button>
+    <p class="walk__hint">Scroll, swipe or use the arrow keys</p>
+  </footer>
+
   <script type="module" src="js/story.js"></script>
 </body>
 </html>

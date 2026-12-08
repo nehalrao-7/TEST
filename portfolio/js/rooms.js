@@ -37,6 +37,12 @@ const brick = (P) => {
   if (fr(P.y / 0.076) < 0.14 || fr((a + off) / 0.22) < 0.05) return [0.55, 0.52, 0.48];
   return vary([0.5, 0.27, 0.2], 0.2, hash(row, Math.floor((a + off) / 0.22)));
 };
+// smooth value noise, for plaster and concrete that is never perfectly flat
+const vnoise = (x, y) => {
+  const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+  const a = hash(ix, iy), b = hash(ix + 1, iy), c = hash(ix, iy + 1), d = hash(ix + 1, iy + 1);
+  return (a * (1 - sx) + b * sx) * (1 - sy) + (c * (1 - sx) + d * sx) * sy;
+};
 const inRect = (x, y, r) => x > r[0] && x < r[1] && y > r[2] && y < r[3];
 
 // ---------- builder ----------
@@ -139,12 +145,80 @@ class Builder {
     this.sphere(x, 1.6 * sc, z, 0.115 * sc, skin, { w: W });
     this.sphere(x, 1.63 * sc, z, 0.122 * sc, o.hair || [0.06, 0.05, 0.05], { half: "top", w: W });
   }
-  shell(x0, x1, h, z0, z1, { floor, wall, back, left, right, ceil = [0.6, 0.6, 0.6], wF = 0.4, wW = 0.45, wC = 0.08 }) {
-    this.quad([x0, 0, z0], [x1 - x0, 0, 0], [0, 0, z1 - z0], [0, 1, 0], floor, { w: wF });
-    this.quad([x0, h, z0], [x1 - x0, 0, 0], [0, 0, z1 - z0], [0, -1, 0], ceil, { w: wC });
-    this.quad([x0, 0, z0], [x1 - x0, 0, 0], [0, h, 0], [0, 0, 1], back || wall, { w: wW });
-    this.quad([x0, 0, z0], [0, 0, z1 - z0], [0, h, 0], [1, 0, 0], left || wall, { w: wW });
-    this.quad([x1, 0, z0], [0, 0, z1 - z0], [0, h, 0], [-1, 0, 0], right || wall, { w: wW });
+  // the room itself: solid surfaces, baked into lit textures (not points)
+  shell(x0, x1, h, z0, z1, { floor, wall, back, left, right, front, ceil = [0.6, 0.6, 0.6] }) {
+    this.bounds = { x0, x1, h, z0, z1 };
+    this.surf = [
+      { key: "floor", o: [x0, 0, z0], u: [x1 - x0, 0, 0], v: [0, 0, z1 - z0], n: [0, 1, 0], col: floor },
+      { key: "ceil", o: [x0, h, z0], u: [x1 - x0, 0, 0], v: [0, 0, z1 - z0], n: [0, -1, 0], col: ceil },
+      { key: "back", o: [x0, 0, z0], u: [x1 - x0, 0, 0], v: [0, h, 0], n: [0, 0, 1], col: back || wall },
+      { key: "front", o: [x0, 0, z1], u: [x1 - x0, 0, 0], v: [0, h, 0], n: [0, 0, -1], col: front || wall },
+      { key: "left", o: [x0, 0, z0], u: [0, 0, z1 - z0], v: [0, h, 0], n: [1, 0, 0], col: left || wall },
+      { key: "right", o: [x1, 0, z0], u: [0, 0, z1 - z0], v: [0, h, 0], n: [-1, 0, 0], col: right || wall },
+    ];
+  }
+  lit(P) {
+    const amb = this.sky, gnd = this.gnd, hk = P.ny * 0.5 + 0.5;
+    let lr = gnd[0] + (amb[0] - gnd[0]) * hk, lg = gnd[1] + (amb[1] - gnd[1]) * hk, lb = gnd[2] + (amb[2] - gnd[2]) * hk;
+    for (const l of this.L) {
+      const dx = l.x - P.x, dy = l.y - P.y, dz = l.z - P.z, d2 = dx * dx + dy * dy + dz * dz, d = Math.sqrt(d2) + 1e-6;
+      const ndl = Math.max(0, (P.nx * dx + P.ny * dy + P.nz * dz) / d * 0.8 + 0.2), att = l.i / (1 + d2 / l.r2) * ndl;
+      lr += l.c[0] * att; lg += l.c[1] * att; lb += l.c[2] * att;
+    }
+    return [lr, lg, lb];
+  }
+  // bake every wall, floor and ceiling into an RGBA texture with light, corners and contact shadows
+  bakeSurfaces(texScale = 1) {
+    const B = this.bounds, P = {}, out = [];
+    const G = this.grid;
+    const shadow = (x, z) => {
+      if (!G) return 0;
+      const gx = (x - B.x0) / G.cs - 0.5, gz = (z - B.z0) / G.cs - 0.5, ix = Math.floor(gx), iz = Math.floor(gz), fx = gx - ix, fz = gz - iz;
+      const at = (a, c) => (a < 0 || c < 0 || a >= G.w || c >= G.h ? 0 : G.g[c * G.w + a]);
+      return (at(ix, iz) * (1 - fx) + at(ix + 1, iz) * fx) * (1 - fz) + (at(ix, iz + 1) * (1 - fx) + at(ix + 1, iz + 1) * fx) * fz;
+    };
+    const sm = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+    for (const sf of this.surf) {
+      const Lu = Math.hypot(...sf.u), Lv = Math.hypot(...sf.v);
+      const cap = (sf.key === "floor" ? 2048 : sf.key === "ceil" ? 512 : 1024) * texScale;
+      const ppm = Math.min(84 * texScale, cap / Math.max(Lu, Lv));
+      const tw = Math.max(8, Math.round(Lu * ppm)), th = Math.max(8, Math.round(Lv * ppm));
+      const data = new Uint8Array(tw * th * 4);
+      P.nx = sf.n[0]; P.ny = sf.n[1]; P.nz = sf.n[2];
+      const wallAxis = Math.abs(sf.n[0]) > 0.5 ? "z" : "x";
+      for (let j = 0; j < th; j++) for (let i = 0; i < tw; i++) {
+        const a = (i + 0.5) / tw, b = (j + 0.5) / th;
+        P.x = sf.o[0] + a * sf.u[0] + b * sf.v[0]; P.y = sf.o[1] + a * sf.u[1] + b * sf.v[1]; P.z = sf.o[2] + a * sf.u[2] + b * sf.v[2]; P.u = a; P.v = b;
+        let c = typeof sf.col === "function" ? sf.col(P, Math.random) : sf.col;
+        if (!c) c = [0.5, 0.5, 0.5];
+        let R, Gc, Bc;
+        if (c[3]) { R = c[0]; Gc = c[1]; Bc = c[2]; }
+        else {
+          const l = this.lit(P);
+          let ao = 1;
+          if (sf.key === "floor") {
+            const dw = Math.min(P.x - B.x0, B.x1 - P.x, P.z - B.z0, B.z1 - P.z);
+            ao = (0.58 + 0.42 * sm(dw / 1.4)) * (1 - 0.6 * Math.min(1, shadow(P.x, P.z)));
+          } else if (sf.key === "ceil") {
+            ao = 0.7 + 0.3 * sm(Math.min(P.x - B.x0, B.x1 - P.x, P.z - B.z0, B.z1 - P.z) / 1.5);
+          } else {
+            const dc = wallAxis === "z" ? Math.min(P.z - B.z0, B.z1 - P.z) : Math.min(P.x - B.x0, B.x1 - P.x);
+            ao = (0.6 + 0.4 * sm(P.y / 0.9)) * (0.82 + 0.18 * sm((B.h - P.y) / 0.9)) * (0.7 + 0.3 * sm(dc / 1.2));
+          }
+          const h1 = sf.key === "floor" || sf.key === "ceil" ? P.x + P.z * 0.7 : (wallAxis === "z" ? P.z : P.x);
+          const h2 = sf.key === "floor" || sf.key === "ceil" ? P.z - P.x * 0.4 : P.y;
+          const mott = 0.93 + 0.1 * (0.6 * vnoise(h1 * 0.9, h2 * 0.9) + 0.4 * vnoise(h1 * 4.1 + 7, h2 * 4.1)) + 0.02 * (hash(i, j) - 0.5);
+          R = c[0] * l[0] * ao * mott; Gc = c[1] * l[1] * ao * mott; Bc = c[2] * l[2] * ao * mott;
+        }
+        const k = (j * tw + i) * 4;
+        data[k] = Math.min(255, ((R * 1.2) / (1 + R * 0.2)) * 255);
+        data[k + 1] = Math.min(255, ((Gc * 1.2) / (1 + Gc * 0.2)) * 255);
+        data[k + 2] = Math.min(255, ((Bc * 1.2) / (1 + Bc * 0.2)) * 255);
+        data[k + 3] = 255;
+      }
+      out.push({ key: sf.key, o: sf.o, u: sf.u, v: sf.v, n: sf.n, tw, th, data });
+    }
+    return out;
   }
   dust(share, x0, x1, y0, y1, z0, z1, col = [0.75, 0.72, 0.68]) { this.dustSpec = { share, x0, x1, y0, y1, z0, z1, col }; }
 
@@ -156,10 +230,11 @@ class Builder {
     const pos = new Float32Array(cap * 3), col = new Float32Array(cap * 3), flg = new Float32Array(cap * 3);
     let k = 0;
     const amb = this.sky, gnd = this.gnd, L = this.L;
+    const Bx = this.bounds, cs = 0.06, gw = Math.ceil((Bx.x1 - Bx.x0) / cs), gh = Math.ceil((Bx.z1 - Bx.z0) / cs), grid = new Float32Array(gw * gh);
     for (const s of this.s) {
       const want = (s.a / W) * M, n = Math.floor(want) + (r() < want % 1 ? 1 : 0);
       // dot size follows how densely this surface is sampled, so sparse walls still read as solid
-      const dot = Math.min(0.06, Math.sqrt(W / (M * s.w)) * 0.76) * s.size;
+      const dot = Math.min(0.05, Math.sqrt(W / (M * s.w)) * 0.8) * s.size;
       for (let j = 0; j < n && k < cap; j++) {
         let c = null;
         for (let tries = 0; tries < 6 && !c; tries++) { s.fn(r, P); c = typeof s.col === "function" ? s.col(P, r) : s.col; }
@@ -177,6 +252,10 @@ class Builder {
           const ao = P.ny > 0.9 ? 1 : 0.62 + 0.38 * Math.min(1, P.y / 0.6), g = ao * (0.97 + 0.06 * r());
           R = c[0] * lr * g; G = c[1] * lg * g; B = c[2] * lb * g;
         }
+        if (!s.emit && P.y < 1.6) {
+          const gx = Math.floor((P.x - Bx.x0) / cs), gz = Math.floor((P.z - Bx.z0) / cs);
+          if (gx >= 0 && gz >= 0 && gx < gw && gz < gh) grid[gz * gw + gx] += (1.6 - P.y) / 1.6;
+        }
         // soft shoulder so highlights roll off instead of clipping
         pos[k * 3] = P.x; pos[k * 3 + 1] = P.y; pos[k * 3 + 2] = P.z;
         col[k * 3] = (R * 1.2) / (1 + R * 0.2); col[k * 3 + 1] = (G * 1.2) / (1 + G * 0.2); col[k * 3 + 2] = (B * 1.2) / (1 + B * 0.2);
@@ -184,7 +263,16 @@ class Builder {
         k++;
       }
     }
-    // shuffle so every index lands somewhere random in the next room
+    // soften the occupancy grid into contact shadows
+    for (let pass = 0; pass < 4; pass++) {
+      const t = new Float32Array(grid.length), R = 3;
+      for (let z = 0; z < gh; z++) for (let x = 0; x < gw; x++) { let a = 0; for (let d = -R; d <= R; d++) { const xx = x + d; if (xx >= 0 && xx < gw) a += grid[z * gw + xx]; } t[z * gw + x] = a / (2 * R + 1); }
+      for (let z = 0; z < gh; z++) for (let x = 0; x < gw; x++) { let a = 0; for (let d = -R; d <= R; d++) { const zz = z + d; if (zz >= 0 && zz < gh) a += t[zz * gw + x]; } grid[z * gw + x] = a / (2 * R + 1); }
+    }
+    const nz = [...grid.filter((v) => v > 0.001)].sort((a, b) => a - b), ref = nz.length ? nz[Math.floor(nz.length * 0.93)] : 1;
+    for (let i = 0; i < grid.length; i++) grid[i] = Math.pow(Math.min(1, grid[i] / ref), 0.8);
+    this.grid = { g: grid, w: gw, h: gh, cs };
+    // shuffle so the build-in animation scatters evenly
     for (let i = k - 1; i > 0; i--) {
       const j = Math.floor(r() * (i + 1));
       for (let q = 0; q < 3; q++) { let t = pos[i * 3 + q]; pos[i * 3 + q] = pos[j * 3 + q]; pos[j * 3 + q] = t; t = col[i * 3 + q]; col[i * 3 + q] = col[j * 3 + q]; col[j * 3 + q] = t; }
@@ -230,10 +318,8 @@ function studio(b, night) {
   };
   b.shell(X0, X1, H, Z0, Z1, {
     floor: wood(night ? [0.36, 0.26, 0.18] : [0.5, 0.36, 0.24]), wall: WALL, ceil: [0.76, 0.75, 0.73],
-    back: (P) => (inRect(P.x, P.y, win) || (night && inRect(P.x, P.y, [3, 4.4, 0, 2.4])) ? null : WALL),
-    left: (P) => (inRect(P.z, P.y, [-4.5, 1, 1.2, 2.8]) ? null : WALL),
+    back: (P) => (inRect(P.x, P.y, win) ? [...sky(P), 1] : night && inRect(P.x, P.y, [3, 4.4, 0, 2.4]) ? [...mul(ACCENT, 1.15), 1] : WALL),
   });
-  b.quad([win[0], win[2], Z0 + 0.01], [win[1] - win[0], 0, 0], [0, win[3] - win[2], 0], [0, 0, 1], sky, { emit: 1, w: 0.9 });
   for (let x = win[0]; x <= win[1] + 0.01; x += (win[1] - win[0]) / 4) b.box(x, win[2], Z0 + 0.05, 0.06, win[3] - win[2], 0.06, BLACK);
   b.box(-2, 2.18, Z0 + 0.05, 7.3, 0.05, 0.06, BLACK);
   b.box(-2, 0.62, Z0 + 0.16, 7.4, 0.06, 0.32, WALL);
@@ -291,7 +377,6 @@ function studio(b, night) {
   // a big poster
   b.quad([3.2, 1.2, Z0 + 0.02], [1.4, 0, 0], [0, 1.9, 0], [0, 0, 1], (P) => (Math.hypot(P.u - 0.5, (P.v - 0.62) * 0.75) < 0.26 ? ACCENT : P.v < 0.18 ? [0.12, 0.12, 0.12] : [0.93, 0.91, 0.87]), { w: 1.5 });
   if (night) {
-    b.quad([3, 0, Z0 - 0.01], [1.4, 0, 0], [0, 2.4, 0], [0, 0, 1], ACCENT, { emit: 1.3, acc: 1, w: 3 });
     b.quad([3, 0.003, Z0], [1.4, 0, 0], [0, 0, 3.2], [0, 1, 0], (P) => mul(ACCENT, 0.9 * (1 - P.v) ** 2), { emit: 1, acc: 1, w: 1.5 });
     b.light(3.7, 1.2, Z0 + 0.6, [1, 0.45, 0.25], 2.2, 3.5);
     b.light(-1.2, 2.4, -2, [1, 0.8, 0.55], 1.6, 2.2);
@@ -638,15 +723,23 @@ export const ROOMS = {
   warehouse:  { build: warehouse,  cam: { pos: [0.6, 2.3, 7.4], look: [0, 2.2, -12] }, bg: [0.05, 0.05, 0.055], fog: [10, 38] },
   printshop:  { build: printshop,  cam: { pos: [2.2, 1.8, 4.8], look: [0.6, 1.1, -3] }, bg: [0.07, 0.06, 0.055], fog: [6, 15] },
   restaurant: { build: restaurant, cam: { pos: [-1.6, 1.65, 4.6], look: [0.3, 1.2, -3.4] }, bg: [0.08, 0.05, 0.04], fog: [6, 15] },
-  stage:      { build: stage,      cam: { pos: [0, 2.3, 13.5], look: [0, 3.8, -8] }, bg: [0.02, 0.018, 0.025], fog: [12, 34] },
+  stage:      { via: [[15.5, 2.2, 12.8]], build: stage,      cam: { pos: [0, 2.3, 13.5], look: [0, 3.8, -8] }, bg: [0.02, 0.018, 0.025], fog: [12, 34] },
   studioNight:{ build: (b) => studio(b, true), cam: { pos: [2.4, 1.7, 5.6], look: [1.2, 1.2, -5] }, bg: [0.03, 0.03, 0.045], fog: [6, 16] },
 };
 
 // packed for the GPU: positions as floats, colour and flags as bytes
-export function bakeRoom(name, N, seed = 7) {
+// a room's footprint, without baking anything
+export function roomBox(name) {
+  const b = new Builder(1);
+  ROOMS[name].build(b);
+  return b.bounds;
+}
+
+export function bakeRoom(name, N, texScale = 1, seed = 7) {
   const b = new Builder(seed + name.length * 101);
   ROOMS[name].build(b);
   const d = b.bake(N);
+  const surf = b.bakeSurfaces(texScale);
   const col = new Uint8Array(N * 3), flg = new Uint8Array(N * 3);
   for (let i = 0; i < N * 3; i++) col[i] = Math.max(0, Math.min(255, Math.round(d.col[i] * 255)));
   for (let i = 0; i < N; i++) {
@@ -654,5 +747,5 @@ export function bakeRoom(name, N, seed = 7) {
     flg[i * 3 + 1] = d.flg[i * 3 + 1] ? 255 : 0;
     flg[i * 3 + 2] = Math.min(255, Math.round((d.flg[i * 3 + 2] / 0.1) * 255));
   }
-  return { pos: d.pos, col, flg };
+  return { pos: d.pos, col, flg, surf, box: b.bounds };
 }
