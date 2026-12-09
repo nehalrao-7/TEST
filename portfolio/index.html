@@ -18,7 +18,9 @@
 <body>
   <canvas id="stage" aria-label="A walk through the rooms Nehal has worked in: a design studio, a 3D print lab, a factory floor, a bakery line, a distribution centre, a print shop, a restaurant and a concert stage"></canvas>
   <div class="vignette" aria-hidden="true"></div>
-  <div class="curtain" aria-hidden="true"><span class="label">Building the first room</span></div>
+  <div class="curtain" aria-hidden="true"><div class="curtain__in"><span class="curtain__name">Nehal Rao</span><span class="label">Building the first room</span><i class="curtain__bar"></i></div></div>
+  <div class="cursor" aria-hidden="true"></div>
+  <button type="button" class="door label" data-next aria-label="Walk to the next room"><span class="door__k">Next room</span><span data-door-to>3D print lab</span></button>
 
   <header class="bar label">
     <button type="button" data-go="0">Nehal Rao</button>
@@ -29,7 +31,7 @@
   <nav class="guide label" aria-label="Rooms"><ol class="guide__list"></ol></nav>
 
   <main class="rooms">
-    <article class="room" data-room="Design studio" data-label="Readme" data-pos="ml">
+    <article class="room" data-room="Design studio" data-m="mid" data-label="Readme" data-pos="ml">
       <div class="copy">
         <p class="kicker label">Readme &middot; Nehal Rao</p>
         <h1 class="head">This is not a r&eacute;sum&eacute;.</h1>
@@ -40,7 +42,7 @@
       </div>
     </article>
 
-    <article class="room" data-room="3D print lab" data-label="Print lab" data-pos="tl" data-stat="br">
+    <article class="room" data-room="3D print lab" data-m="top" data-label="Print lab" data-pos="tl" data-stat="br">
       <div class="copy">
         <p class="kicker label"><b>01</b>Making things <i>(Solus Robots)</i></p>
         <h2 class="head">Ideas are cheap. Iterations aren't.</h2>
@@ -52,7 +54,7 @@
       <p class="stat"><b>30%</b><span class="label">less print time</span></p>
     </article>
 
-    <article class="room" data-room="Factory floor" data-label="Factory" data-pos="tr" data-stat="bl">
+    <article class="room" data-room="Factory floor" data-m="bottom" data-label="Factory" data-pos="bl" data-stat="tr">
       <div class="copy">
         <p class="kicker label"><b>02</b>Making things <i>(Domio Sports)</i></p>
         <h2 class="head">A prototype works once. A product works every time.</h2>
@@ -64,7 +66,7 @@
       <p class="stat"><b>$1M+</b><span class="label">crowdfunded</span></p>
     </article>
 
-    <article class="room" data-room="Bakery line" data-label="Bakery" data-pos="bl" data-stat="tr">
+    <article class="room" data-room="Bakery line" data-m="top" data-label="Bakery" data-pos="tl" data-stat="br">
       <div class="copy">
         <p class="kicker label"><b>03</b>Fixing things <i>(Weston Foods)</i></p>
         <h2 class="head">Nobody writes songs about conveyors.</h2>
@@ -76,7 +78,7 @@
       <p class="stat"><b>60%</b><span class="label">less food waste</span></p>
     </article>
 
-    <article class="room" data-room="Distribution centre" data-label="Warehouse" data-pos="tc" data-stat="br">
+    <article class="room" data-room="Distribution centre" data-m="bottom" data-label="Warehouse" data-pos="bl" data-stat="tr">
       <div class="copy">
         <p class="kicker label"><b>04</b>Fixing things <i>(Loblaw)</i></p>
         <h2 class="head">Opinions are loud. Stopwatches are honest.</h2>
@@ -87,7 +89,7 @@
       <p class="stat"><b>$100K+</b><span class="label">in savings found</span></p>
     </article>
 
-    <article class="room" data-room="Print shop" data-label="Print shop" data-pos="bl" data-stat="tr">
+    <article class="room" data-room="Print shop" data-m="top" data-label="Print shop" data-pos="br" data-stat="tl">
       <div class="copy">
         <p class="kicker label"><b>05</b>Reading people <i>(Icy Studios)</i></p>
         <h2 class="head">Don't wait for stock. Print it.</h2>
@@ -98,7 +100,7 @@
       <p class="stat"><b>$0 to $1M+</b><span class="label">in year one</span></p>
     </article>
 
-    <article class="room" data-room="Restaurant" data-label="Restaurant" data-pos="tl" data-stat="br">
+    <article class="room" data-room="Restaurant" data-m="bottom" data-label="Restaurant" data-pos="tr" data-stat="bl">
       <div class="copy">
         <p class="kicker label"><b>06</b>Reading people <i>(a national pizza chain)</i></p>
         <h2 class="head">People say one thing. Then they order another.</h2>
@@ -110,7 +112,7 @@
       <p class="stat"><b>#1</b><span class="label">tandoori and paneer</span></p>
     </article>
 
-    <article class="room" data-room="Stage" data-label="Stage" data-pos="bl" data-stat="tr">
+    <article class="room" data-room="Stage" data-m="top" data-label="Stage" data-pos="bl" data-stat="tr">
       <div class="copy">
         <p class="kicker label"><b>07</b>Reading people <i>(all at once)</i></p>
         <h2 class="head">Live gets one take.</h2>
@@ -122,7 +124,7 @@
       <p class="stat"><b>50,000+</b><span class="label">in the crowd</span></p>
     </article>
 
-    <article class="room room--last" data-room="Studio, after hours" data-label="Your room" data-pos="c">
+    <article class="room room--last" data-room="Studio, after hours" data-m="mid" data-label="Your room" data-pos="c">
       <div class="copy">
         <p class="kicker label">The end <i>(for now)</i></p>
         <h2 class="head">Every room, the same story.</h2>
@@ -140,9 +142,10 @@
   </main>
 
   <footer class="walk label">
+    <div class="rail" aria-hidden="true"><i class="rail__fill"></i></div>
     <button type="button" class="walk__prev" data-prev aria-label="Previous room">&larr;</button>
     <button type="button" class="walk__next" data-next><span class="walk__k">Next room</span><span class="walk__to" data-to>3D print lab</span><span class="walk__arrow">&rarr;</span></button>
-    <p class="walk__hint">Scroll, swipe or use the arrow keys</p>
+    <p class="walk__hint">Scroll or swipe to walk on</p>
   </footer>
 
   <script type="module" src="js/story.js"></script>
