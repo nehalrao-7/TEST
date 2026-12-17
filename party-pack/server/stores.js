@@ -178,9 +178,11 @@ const PFX = /^[a-z][a-z0-9_]{0,15}$/.test(process.env.DB_PREFIX || '') ? process
 
 function postgresStore() {
   const { Pool } = require('pg');
-  const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 4 });
+  const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 4, connectionTimeoutMillis: 5000 });
   // A limited database login may not be allowed to create tables, so only create them when missing.
-  const ready = pool.query(`SELECT to_regclass('public.${PFX}_room') AS a, to_regclass('public.${PFX}_room_private') AS b, to_regclass('public.${PFX}_book') AS c, to_regclass('public.${PFX}_seen') AS d`)
+  // Lazy setup keeps static pages available and lets warm functions recover after a database outage.
+  let setup;
+  const ready = () => setup ||= pool.query(`SELECT to_regclass('public.${PFX}_room') AS a, to_regclass('public.${PFX}_room_private') AS b, to_regclass('public.${PFX}_book') AS c, to_regclass('public.${PFX}_seen') AS d`)
     .then((r) => { const x = r.rows[0] || {}; return x.a && x.b && x.c && x.d ? null : pool.query(`
     CREATE TABLE IF NOT EXISTS ${PFX}_room (
       code text PRIMARY KEY,
@@ -206,10 +208,11 @@ function postgresStore() {
       seen_at bigint NOT NULL
     );
   `); }).then(() => migrateCombinedDocument(pool)).catch((err) => {
-    console.error('[dgn] database setup failed');
+    setup = null;
+    console.error('[party-pack] database setup failed', err.code || 'connection');
     throw err;
   });
-  const q = (text, params) => ready.then(() => pool.query(text, params));
+  const q = (text, params) => ready().then(() => pool.query(text, params));
   // Party history is optional: if this login may not create tables, the app plays on without it.
   // A "no" is only remembered for a minute, so adding the table later needs no redeploy.
   let histOk = null, histTried = 0;
@@ -227,13 +230,20 @@ function postgresStore() {
     return holder.p;
   };
   const withClient = async (fn) => {
-    await ready;
+    await ready();
     const client = await pool.connect();
     try { return await fn(client); } finally { client.release(); }
   };
 
   return {
     realtime: null,
+    async checkReady() {
+      const tables = ['room', 'room_private', 'book', 'seen'].map(name => PFX + '_' + name);
+      const result = await q(`SELECT bool_and(has_table_privilege(t, 'SELECT')
+        AND has_table_privilege(t, 'INSERT') AND has_table_privilege(t, 'UPDATE')) AS ok
+        FROM unnest($1::text[]) AS names(t)`, [tables]);
+      if (!result.rows[0].ok) throw new Error('Room storage unavailable');
+    },
     async listRooms() {
       const rows = await q(`SELECT code, active_at, created_at, humans, has_live FROM ${PFX}_room`);
       return rows.rows.map((r) => ({

@@ -741,7 +741,16 @@ async function adminStats(store) {
 async function handle(store, method, path, body = {}, query = {}) {
   path = String(path || '').replace(/^\/+|\/+$/g, '');
   try {
-    if (path === 'healthz') return { text: 'ok' };
+    if (path === 'healthz') {
+      try {
+        if (store.checkReady) await store.checkReady();
+        else if (process.env.VERCEL) throw new Error('Missing production database');
+        else await store.loadBook();
+        return { text: 'ok' };
+      } catch {
+        return { status: 503, text: 'Room storage unavailable' };
+      }
+    }
     if (path === 'qr.svg') {
       const text = String(query.u || '').slice(0, 300);
       if (!/^https?:\/\//.test(text)) return { status: 400, text: 'bad url' };
@@ -837,6 +846,10 @@ async function handle(store, method, path, body = {}, query = {}) {
 
     return { status: 404, json: { error: 'Not found' } };
   } catch (e) {
+    if (!e.status && (e.code || e.severity || /tenant|user not found|connection|timeout|database|postgres/i.test(e.message))) {
+      console.error('[party-pack] storage error', e.code || 'unavailable');
+      return { status: 503, json: { error: 'Rooms are temporarily unavailable. Please try again in a few minutes.' } };
+    }
     const status = e.status || 400;
     if (!e.status && e.constructor !== Error) console.error(e);
     return { status, json: { error: e.message || 'Something went wrong.' } };

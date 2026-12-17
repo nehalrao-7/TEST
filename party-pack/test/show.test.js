@@ -61,3 +61,15 @@ test('guest room, passed profiles, pause, rematch and Quick Chaos', async t => {
   assert.equal(quick.live.total,3);
   assert.equal(quick.flow.stage,'game');
 });
+
+test('storage outage fails readiness and hides database identifiers', async () => {
+  const {handle} = require('../server/core');
+  const fail = async () => { throw new Error('(ENOTFOUND) tenant/user private-login not found'); };
+  const store = {checkReady: fail, loadBook: fail};
+  assert.equal((await handle(store,'GET','healthz')).status,503);
+  const result = await handle(store,'POST','room/create',{name:'Test'});
+  assert.equal(result.status,503);
+  assert.ok(!result.json.error.includes('private-login'));
+  store.checkReady = async () => {};
+  assert.equal((await handle(store,'GET','healthz')).text,'ok');
+});
