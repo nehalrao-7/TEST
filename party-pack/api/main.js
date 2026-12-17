@@ -2,9 +2,20 @@
 const { handle } = require('../server/core');
 const { getStore } = require('../server/stores');
 
+// Short-lived, purpose-bound diagnostics. The probe never returns player data.
+function validProbe(query) {
+  const {createHmac, timingSafeEqual} = require('node:crypto');
+  const key = process.env.ROOM_KEY;
+  const until = Number(query.until);
+  if (!key || !Number.isSafeInteger(until) || until <= Date.now() || until > Date.now()+120000) return false;
+  const expected = createHmac('sha256',key).update('smoke:'+until).digest();
+  const given = Buffer.from(String(query.proof || ''),'hex');
+  return given.length === expected.length && timingSafeEqual(given,expected);
+}
+
 module.exports = async (req, res) => {
   const { p, ...query } = req.query || {};
-  if (p === "smoke" && process.env.VERCEL_ENV === "preview") {
+  if (p === 'smoke' && (process.env.VERCEL_ENV === 'preview' || validProbe(query))) {
     res.setHeader("Cache-Control", "no-store");
     return res.json(await require("../server/smoke")(getStore()));
   }

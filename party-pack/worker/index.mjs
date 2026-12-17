@@ -89,9 +89,19 @@ export class PartyRoom {
         if ((db.get('book')?.version || 0) !== a) return json(null);
         db.put('book',{version:a+1,book:b});
         return json(a+1);
-      case 'register': db.put('r:'+a,b); return json(true);
-      case 'list': return json([...db.list({prefix:'r:'}).values()]);
-      case 'remove': db.delete('r:'+a); return json(true);
+      case 'register': {
+        const index = db.get('rooms') || {};
+        if (!index[a] || b.activeAt >= index[a].activeAt) index[a] = b;
+        db.put('rooms',index);
+        return json(true);
+      }
+      case 'list': return json(Object.values(db.get('rooms') || {}));
+      case 'remove': {
+        const index = db.get('rooms') || {};
+        delete index[a];
+        db.put('rooms',index);
+        return json(true);
+      }
       case 'history': return json({enabled:true,rows:(db.get('history')||[]).slice(0,a)});
       case 'record': db.put('history',[a,...(db.get('history')||[]).filter(x=>x.id!==a.id)].slice(0,500)); return json(true);
       case 'qHistory': return json(a.flatMap(h=>Object.entries(db.get('h:'+h)||{}).map(([qid,seenAt])=>({qid,seenAt}))));

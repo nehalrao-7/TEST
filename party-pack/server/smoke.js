@@ -1,4 +1,4 @@
-// Runs only in a protected preview. Never return player credentials or room codes.
+// Protected preview or signed deployment check. Never return player credentials or room codes.
 const {handle} = require('./core');
 module.exports = async function smoke(store) {
   const passed = [];
@@ -36,9 +36,18 @@ module.exports = async function smoke(store) {
     const tv = await request('view',{room,role:'tv',tvSecret:first.tvSecret});
     if (player.live?.gen !== 'poll' || tv.live?.gen !== 'poll') throw new Error('game mismatch');
     passed.push('phone and TV in Hive Mind');
+    const wait = ms => new Promise(resolve => setTimeout(resolve, Math.max(0,ms)));
+    await wait(6200);
+    const question = await view(host.token);
+    if (question.live?.phase !== 'question') throw new Error('question did not open');
+    await wait(question.live.opensAt - Date.now() + 120);
+    await Promise.all([host,guest].map(p=>act(p.token,'game',{action:{type:'answer',choice:0}})));
+    const result = await view(guest.token);
+    if (result.live?.phase !== 'reveal' || result.me.score < 1) throw new Error('scoring failed');
+    passed.push('two answers and score');
     return {ok:true,passed};
   } catch (err) {
-    return {ok:false,passed,reason:err.message.slice(0,70)};
+    return {ok:false,passed,reason:process.env.VERCEL_ENV === 'preview' ? err.message.slice(0,70) : 'Check failed'};
   } finally {
     socket?.close();
     if (room) await store.deleteRoom(room);

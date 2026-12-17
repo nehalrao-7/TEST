@@ -23,7 +23,6 @@ const H = require('./history');
 
 const st = () => S.state;
 let ONLINE = new Set();
-let ROOM = '';
 const REACT_EMOJI = new Set(['🔥', '😂', '👏', '😱', '💃', '🎉']);
 const token = () => crypto.randomBytes(24).toString('base64url');
 const findPlayerByToken = (t) => t && Object.values(st().players).find((p) => p.tokens.includes(t));
@@ -647,7 +646,6 @@ function run(store, roomCode, mutate, opts = {}) {
       const loaded = await store.loadRoom(code);
       if (!loaded.room) throw new HttpError(404, 'No room with that code. Check the letters and try again.');
       loaded.room.code = code;
-      ROOM = code;
       S.setState(loaded.room);
       ONLINE = new Set([...(loaded.online || []), ...Object.values(st().players).filter((p) => p.bot).map((p) => p.id)]);
       syncCatalog();
@@ -680,7 +678,6 @@ function run(store, roomCode, mutate, opts = {}) {
         if (v == null) { await sleep(20 + Math.random() * 60 * (attempt + 1)); continue; }
         version = v;
         if (finishedRec) await store.recordParty(finishedRec).catch((e) => console.error('[history]', e.message));
-        if (store.nudge) await store.nudge(code, v).catch(() => {});
       }
       if (error) throw error;
       return { result, version };
@@ -758,7 +755,7 @@ async function handle(store, method, path, body = {}, query = {}) {
     }
     if (path === 'meta') {
       const today = new Date();
-      return { json: { eventName: 'Party Pack', avatars: S.AVATARS, mail: mailEnabled, realtime: store.realtime || null,
+      return { json: { eventName: 'Party Pack', avatars: S.AVATARS, mail: mailEnabled,
         themes: { north: T.autoPack(today, false), south: T.autoPack(today, true) } } };
     }
     if (method !== 'POST') return { status: 405, json: { error: 'Method not allowed' } };

@@ -21,7 +21,9 @@ test('spotlight excludes blanks and ambiguous clues', () => {
 
 test('guest room, passed profiles, pause, rematch and Quick Chaos', async t => {
   delete process.env.DATABASE_URL;
-  delete process.env.SUPABASE_URL;
+  delete process.env.ROOM_KEY;
+  delete process.env.ROOM_PREVIEW_KEY;
+  delete process.env.VERCEL;
   process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'party-test-'));
   t.after(() => fs.rmSync(process.env.DATA_DIR, {recursive:true, force:true}));
   const store = require('../server/stores').getStore();
