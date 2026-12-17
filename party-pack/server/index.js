@@ -1,5 +1,5 @@
 // Local development server: serves public/ and the same /api routes as the Vercel function.
-// Without SUPABASE_* env vars it stores state in ./data and clients poll for updates.
+// Without ROOM_KEY it stores state in ./data and clients poll for updates.
 
 const path = require('path');
 const express = require('express');

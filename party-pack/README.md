@@ -57,6 +57,7 @@ day, most-played games and themes. It auto-refreshes every few seconds.
 ## Hosted rooms
 Deploy the Worker from `worker/` with its SQLite Durable Object migration.
 Set the same random 32-byte hex secret as ROOM_KEY in Worker secrets and Vercel production.
+Use a different ROOM_PREVIEW_KEY on Cloudflare and Vercel previews to isolate test rooms.
 Use the Worker origin in `server/cloud.js`. Vercel handles the game rules and player authentication.
 Each room has a private Durable Object with a 12-hour inactivity expiry. Signed WebSockets
 carry version numbers. Phones poll when WebSockets are unavailable. The directory keeps

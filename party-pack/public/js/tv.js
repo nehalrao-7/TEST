@@ -149,7 +149,7 @@
   function showGate(msg) {
     document.body.classList.add('tv-gate');
     $('stage').innerHTML = `<div class="gate">${App.mark(110)}<h1>Open the TV</h1><p>Tap “Open on TV” on any player’s phone and open that link here.</p>
-      <p class="fine">Dance videos play from YouTube. Fonts load from Google. Live updates may use Supabase.</p>
+      <p class="fine">Dance videos play from YouTube. Fonts load from Google. Cloudflare syncs live rooms.</p>
       ${msg ? `<p class="gate-err">${esc(msg)}</p>` : ''}</div>`;
   }
   function bootTv() {
