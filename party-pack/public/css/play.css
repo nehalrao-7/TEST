@@ -281,3 +281,31 @@ button.jcell:not(:disabled):active { transform: scale(.92); }
 .pick-row .sc { margin-left: auto; color: var(--score); font-weight: 700; }
 .next-card { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .next-card b { font-size: 20px; }
+
+/* The marquee and stage lights */
+body[data-stage=home] {
+  background: radial-gradient(ellipse at 50% 18%,#7031b5 0%,transparent 57%),
+    linear-gradient(150deg,#211448,#100b28 70%);
+  --accent:#ffe274; --on-accent:#251145; --text-2:#d6cdee;
+}
+.login.is-start { min-height:min(96dvh,930px); padding:30px 0; }
+.is-start .hero h1.wordmark {
+  font:1000 clamp(66px,20vw,104px)/.83 Outfit,system-ui,sans-serif;
+  letter-spacing:-.075em; color:white; transform:rotate(-6deg) skew(-5deg);
+  text-shadow:0 5px #7b4cf6,0 10px #35136a,0 20px 48px #100527;
+  margin:12px 0 17px;
+}
+.wordmark em { color:#ffe274; font-style:normal; text-shadow:0 5px #f67954,0 10px #7d2764; }
+.live-tag { border:1px solid #ff9aca; border-radius:2em; color:#ffc0db; padding:6px 15px; font-weight:800; font-size:12px; letter-spacing:.2em; background:#471d58; }
+.home-actions .btn { border-radius:18px; min-height:64px; font-size:21px; }
+.home-actions .btn:first-child { background:#ffe274; color:#221339; box-shadow:0 5px #ed9961; }
+.home-actions .btn.ghost { background:#ffffff12; border:1px solid #ffffff50; color:white; }
+.formats { display:grid; gap:8px; }
+.format { display:grid; gap:3px; cursor:pointer; border:2px solid transparent; border-radius:16px; text-align:left; padding:13px 16px; font:inherit; color:var(--text); background:var(--surface); }
+.format small { color:var(--text-2); }
+.format[aria-pressed=true] { background:color-mix(in srgb,var(--accent) 12%,var(--surface)); border-color:var(--accent); }
+.format[aria-pressed=true] b:after { content:'✓'; float:right; color:var(--accent); }
+.mic { border-left:4px solid var(--accent); padding:12px 15px; margin:14px auto; font-size:19px; font-weight:700; background:var(--surface); border-radius:4px 16px 16px 4px; }
+.m-enter .mic { animation:rise-in .4s 1s both; }
+body[data-stage=game] { background:radial-gradient(ellipse at 50% 0%,var(--surface-2),transparent 70%),var(--bg); }
+@media (prefers-reduced-motion:reduce) { .m-enter .mic { animation:none } }

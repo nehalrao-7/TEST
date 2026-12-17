@@ -1,0 +1,55 @@
+const S = require('./state');
+const M = require('./minis');
+
+const presets = {
+  show: ['m2', 'spotlight', 'm1', 'g4', 'm3'],
+  quick: ['m2', 'm3', 'm1'],
+  classic: ['g1', 'g4', 'g3', 'g5', 'g2'],
+};
+
+// Cycle through the whole deck before repeating a poll in this room.
+function polls(room, n) {
+  const used = new Set(room.usedPolls || []);
+  const deck = S.shuffle(M.POLLS);
+  const fresh = deck.filter(([q]) => !used.has(q));
+  const picked = fresh.slice(0, n);
+  if (picked.length < n) {
+    const refill = deck.filter(([q]) => used.has(q)).slice(0, n - picked.length);
+    picked.push(...refill);
+    room.usedPolls = refill.map(([q]) => q);
+  } else room.usedPolls = [...used, ...picked.map(([q]) => q)];
+  return picked.map(([q, a, b]) => ({ kind: 'poll', q, options: [a,b], time: 12 }));
+}
+
+// One turn per author before anyone gets a second. Omit ambiguous answers.
+function spotlight(room, prompts) {
+  const questions = [];
+  const players = Object.values(room.players);
+  const queues = S.shuffle(players).map(p => S.shuffle(prompts).flatMap(prompt => {
+    const value = p.answers?.[prompt.id]?.trim();
+    if (!value || players.some(x => x !== p && x.answers?.[prompt.id]?.trim().toLowerCase() === value.toLowerCase())) return [];
+    const others = S.shuffle(players.filter(x => x !== p)).slice(0, 3);
+    const options = S.shuffle([p, ...others]).map(x => x.name);
+    return [{ q: prompt.text + ' — “' + value + '”', options, answer: options.indexOf(p.name), personal: true, time: 15 }];
+  }));
+  while (questions.length < 5 && queues.some(queue => queue.length)) {
+    for (const queue of queues) if (queue.length && questions.length < 5) questions.push(queue.pop());
+  }
+  return questions;
+}
+
+function commentary(q, result) {
+  if (q.kind === 'poll') {
+    const [a,b] = result.counts;
+    if (!a && !b) return 'The room has taken a vow of silence.';
+    if (a === b) return 'Dead heat! Both sides score. Who can break the tie?';
+    if (!a || !b) return 'Unanimous! Did you all rehearse this?';
+    return 'Team ' + q.options[a < b ? 0 : 1] + ', you have eight seconds to make your case!';
+  }
+  if (q.personal) return q.options[q.answer] + ', want to tell us the story?';
+  if (!result.fastest.length) return 'That one stumped the whole room.';
+  const first = S.state.players[result.fastest[0].id];
+  return first ? first.name + ' got there first in ' + (result.fastest[0].ms / 1000).toFixed(1) + 's!' : '';
+}
+
+module.exports = { presets, spotlight, polls, commentary };

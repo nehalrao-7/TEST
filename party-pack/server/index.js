@@ -20,6 +20,11 @@ app.all('/api/*', async (req, res) => {
 });
 
 const PORT = Number(process.env.PORT) || 3000;
-app.listen(PORT, () => {
-  console.log(`\n🎉  Party Pack on http://localhost:${PORT}  (phones /play · TV /tv)\n`);
+app.listen(PORT, '0.0.0.0', () => {
+  const addresses = Object.values(require('node:os').networkInterfaces()).flat()
+    .filter(a => !a.internal && a.family === 'IPv4');
+  console.log('Party Pack is running. Keep this window open. Press Ctrl+C to stop.');
+  console.log('Open the Wi-Fi address on your phone to host. Guests scan the lobby QR.');
+  for (const a of addresses) console.log('  http://' + a.address + ':' + PORT + '/play');
+  console.log('Laptop-only test: http://localhost:' + PORT + '/play');
 });

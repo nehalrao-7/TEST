@@ -21,6 +21,7 @@ const REFLEX_REVEAL_MS = 4500 / SPEED;
 // Games with a `bank` draw questions from the packs; games with a `gen` are mini games made
 // fresh each time (server/minis.js) and work in any language. `mins` is a rough length.
 const CATALOG = [
+  { id: 'spotlight', type: 'quiz', gen: 'spotlight', title: 'Who Said That?', emoji: '🎙️', mode: 'individual', mini: true, mins: 2, blurb: 'Guess who wrote each answer' },
   { id: 'g1', type: 'quiz', bank: 'movie', title: 'Guess the Movie', emoji: '🎬', mode: 'team', mins: 3, blurb: 'Name the film from emoji clues' },
   { id: 'g4', type: 'quiz', bank: 'quiz', title: 'Quick Quiz', emoji: '⚡', mode: 'individual', mins: 4, blurb: 'Ten questions, faster answers score more' },
   { id: 'g3', type: 'jeopardy', bank: 'jeopardy', title: 'Category Clash', emoji: '🧠', mode: 'team', mins: 6, blurb: 'Take turns picking clues from the board' },
@@ -71,7 +72,14 @@ function drive(state, ctx) {
   if (f.stage === 'profile') {
     const everyone = humans(state);
     const done = everyone.length && everyone.every((p) => p.profile);
-    if (done || t >= f.until) nextGame(state, ctx);
+    if (done || t >= f.until) {
+      // Do not promise an empty round on the standings screen.
+      if (f.order.includes('spotlight') && f.order.length > 1) {
+        const prompts = state.questionnaire.filter(q => q.type === 'text' && q.on !== false);
+        if (!require('./show').spotlight(state, prompts).length) { f.originalOrder = [...f.order]; f.order = f.order.filter(id => id !== 'spotlight'); }
+      }
+      nextGame(state, ctx);
+    }
     return;
   }
   if (f.stage === 'standings' && t >= f.until) { nextGame(state, ctx); return; }
@@ -99,7 +107,7 @@ function driveGame(state, ctx) {
   if (game.type === 'quiz') {
     if (live.phase === 'intro' && later(INTRO_MS)) { done(); eng.host(live, game, { type: 'next' }, ctx); }
     else if (live.phase === 'question' && t > live.deadline + 300) eng.reveal(live, game);
-    else if (live.phase === 'reveal' && later(REVEAL_MS)) { done(); eng.host(live, game, { type: 'next' }, ctx); }
+    else if (live.phase === 'reveal' && later(live.result?.encore ? 9500 / SPEED : REVEAL_MS)) { done(); eng.host(live, game, { type: 'next' }, ctx); }
     else if (live.phase === 'final' && later(FINAL_MS)) { done(); ctx.endGame(); }
   } else if (game.type === 'kbc') {
     if (live.phase === 'idle' && later(INTRO_MS)) { done(); eng.host(live, game, { type: 'next' }); }

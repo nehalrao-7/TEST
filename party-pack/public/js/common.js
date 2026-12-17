@@ -20,7 +20,7 @@
       const body = (extra) => JSON.stringify({ role, token, room: App.room, tvSecret: App.tvSecret || '', ...extra });
       App._token = token;
       const apply = (v) => {
-        if (stopped || !v) return;
+        if (stopped || !v || (v.version && v.version < version)) return;
         App.offset = v.serverNow - Date.now();
         version = Math.max(version, v.version || 0);
         clearTimeout(deadlineTimer);
@@ -355,6 +355,10 @@
         tick: () => tone(1046, 0, 0.06, 'square', 0.05),
         buzz: () => { tone(196, 0, 0.35, 'sawtooth', 0.14); tone(293, 0, 0.35, 'square', 0.06); },
         reveal: () => [0, 2, 4, 7].forEach((n, i) => pluck(S[n], i * 0.08)),
+        showtime: () => {
+          [0,3,5,7,6,5,3,4,5,7,9].forEach((n,i) => pluck(S[n], i * .18, .14));
+          [0,0,3,4,0].forEach((n,i) => tone(S[n]/2, i * .45, .4, 'triangle', .14));
+        },
         fanfare: () => [0, 2, 3, 4, 5, 7, 9].forEach((n, i) => pluck(S[n], i * 0.1, 0.2)),
         whoosh: () => tone(220, 0, 0.45, 'sawtooth', 0.04, 3),
         power: () => [4, 7, 9, 7, 9].forEach((n, i) => tone(S[n], i * 0.07, 0.2, 'square', 0.08)),

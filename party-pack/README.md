@@ -1,18 +1,18 @@
 # 🎉 Party Pack — self-running party games
 
-A party game for phones. Create a room (you become the host and play too), friends join with
-the code, everyone taps Ready, the host starts. After a 30-second profile the games run
-themselves: questions open and close on timers or as soon as everyone has answered, standings
-show between games, then awards and a podium.
+See [the host guide](START%20HERE.txt) for a same-Wi-Fi playtest. With a source checkout run `npm ci` first. The packaged kit already includes the dependencies.
 
-- **Phones** play everything. **TV** is optional: tap "TV" in the lobby and open the link on a big screen.
-- **Host controls:** choose and order games, pick a theme, add practice bots, start, pause, skip, remove a player.
-- **Rejoin:** name + email to join; a 4-digit rejoin code is shown on screen and emailed (when email is configured).
+- **The Live Show** opens with optional personal clues, then Hive Mind, Who Said That?, Spot It, Quick Quiz and Green Light. If nobody submits a unique clue, the show skips that round.
+- **Quick Chaos** skips the profile and goes straight to three mini games.
+- **The Marathon** uses the original five games. Customize any lineup in the lobby.
+- Guests use nicknames. Optional email enables PIN recovery. Hosts can start a rematch in the same room. The scorecard only contains your own result.
+- Run `node test/show.test.js` for the isolated room tests.
 
 ## Games
 
 | Game | What happens | Needs the question packs? |
 |---|---|---|
+| 🎙️ Who Said That? | Match voluntary clues to players | no |
 | 🎬 Guess the Movie | Name the film from emoji clues | yes |
 | ⚡ Quick Quiz | Ten questions, faster answers score more | yes |
 | 🧠 Category Clash | Take turns picking clues from a board | yes |
@@ -25,11 +25,10 @@ show between games, then awards and a podium.
 | 🔢 Number Crunch | Speedy sums against the clock | no |
 
 The last five are **mini games**: short, generated fresh every time (`server/minis.js`), and free of
-language or local knowledge, so they work for any crowd. New rooms start with the first five; the
-host adds mini games under "Add more" in the lobby.
+language or local knowledge, so they work for any crowd. Use Customize games to reorder or replace rounds.
 
-Questions for the first four come from a tagged bank (`server/bank.js`, `server/packs/`) picked to
-suit the room's ages and interests, plus a few about the guests themselves from their profile answers.
+Trivia questions come from a tagged bank (`server/bank.js`, `server/packs/`) picked to
+suit the room's interests, plus a few about the guests themselves from their profile answers.
 
 ## Theme packs
 

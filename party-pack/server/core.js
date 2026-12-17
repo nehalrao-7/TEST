@@ -17,6 +17,7 @@ const { parseYouTube } = require('./youtube');
 const { phoneHash } = require('./privacy');
 const { mailEnabled, sendRejoinCode } = require('./mail');
 const M = require('./minis');
+const Show = require('./show');
 const T = require('./themes');
 const H = require('./history');
 
@@ -129,7 +130,7 @@ function freshRoom(code) {
   room.createdAt = room.activeAt = Date.now();
   room.settings.eventName = 'Party Pack';
   room.settings.difficulty = 3;
-  room.settings.packs = [...B.ALL_IDS];
+  room.settings.packs = B.PACK_LIST.filter(pack => pack.group === 'everyone').map(pack => pack.id);
   room.settings.levels = {};
   room.qHist = {};
   room.qHistLoaded = {};
@@ -138,7 +139,7 @@ function freshRoom(code) {
   room.settings.theme = 'auto';
   room.settings.south = false;
   room.games = D.CATALOG.map((g) => ({ ...g, status: 'pending', content: null }));
-  room.flow = { stage: 'lobby', order: [...D.DEFAULT_ORDER], idx: -1, until: null, paused: null, ready: {} };
+  room.flow = { stage: 'lobby', preset: 'show', order: [...Show.presets.show], idx: -1, until: null, paused: null, ready: {} };
   room.hostTokens = [];
   return room;
 }
@@ -205,17 +206,28 @@ function startGame(gid) {
   game.gen = entry.gen || null;
   if (game.type === 'hookstep') content = { ...templates.hookstep, performSeconds: 25, rounds: hasTeams ? Object.keys(s.teams).length : Math.min(4, players.length) };
   else if (game.type === 'reflex') content = { rounds: 5 };
+  else if (gid === 'spotlight') {
+    const questions = Show.spotlight(s, s.questionnaire.filter(q => promptOn(q) && q.type === 'text'));
+    if (!questions.length) {
+      if (s.flow.order.length > 1) { game.status = 'done'; D.nextGame(s, ctx()); return; }
+      game.gen = 'poll';
+      game.title = 'Hive Mind';
+      questions.push(...Show.polls(s, 5));
+    }
+    content = { questions };
+  }
+  else if (entry.gen === 'poll') content = { questions: Show.polls(s, s.flow.preset === 'quick' ? 3 : s.flow.preset === 'show' ? 5 : 7) };
   else if (entry.gen) content = M.generate(entry.gen, levelFor(s, gid));
   else {
-    content = B.buildContent(game.bank, players, { enabled: enabledPacks(s), difficulty: levelFor(s, gid), hist: s.qHist || {} });
+    content = B.buildContent(game.bank, players, { enabled: enabledPacks(s), difficulty: levelFor(s, gid), hist: s.qHist || {}, sizes: s.flow.preset === 'show' ? { quiz: 7 } : {} });
     const ids = B.questionIds(content);
     const hashes = players.filter((p) => !p.bot && p.emailHash).map((p) => p.emailHash);
     s.qHist = s.qHist || {};
-    for (const id of ids) s.qHist[id] = [((s.qHist[id] || [0])[0] || 0) + hashes.length, Date.now()];
+    for (const id of ids) s.qHist[id] = [((s.qHist[id] || [0])[0] || 0) + Math.max(1, hashes.length), Date.now()];
     if (ids.length && hashes.length) (s.qHistPending = s.qHistPending || []).push({ hashes, ids });
   }
   let count = 0;
-  if (entry.bank) {
+  if (entry.bank && !s.flow.order.includes('spotlight')) {
     const humansWithAnswers = players.filter((p) => !p.bot && p.answers && Object.keys(p.answers).length);
     if (humansWithAnswers.length >= 2) ({ content, count } = P.personalize({ ...game, content }, s));
   }
@@ -365,7 +377,7 @@ function playerAction(p, a) {
       return;
     case 'profile': {
       const age = B.AGE_BANDS.includes(a.age) ? a.age : null;
-      if (!age) throw new HttpError(400, 'Pick your age range.');
+      if (f.stage !== 'profile' || p.profile) return;
       const topicIds = enabledPacks(s);
       p.profile = {
         age,
@@ -402,12 +414,36 @@ function playerAction(p, a) {
       if (S.AVATARS.includes(a.avatar)) p.avatar = a.avatar;
       return;
     // ----- host only -----
+    case 'rematch': {
+      hostOnly();
+      if (!['awards', 'podium'].includes(f.stage)) return;
+      const fresh = freshRoom(s.code);
+      for (const key of ['games','ledger','rankSnapshots','stats','personalUsed','pending','teams','tv','feed']) s[key] = fresh[key];
+      if (f.originalOrder) { f.order = f.originalOrder; delete f.originalOrder; }
+      delete s.awardsFrozen;
+      delete s.recorded;
+      s.createdAt = Date.now();
+      Object.assign(f, { stage: 'lobby', idx: -1, until: null, paused: null, ready: { [p.id]: true } });
+      for (const pl of Object.values(s.players)) {
+        Object.assign(pl, { profile: null, answers: {}, teamId: null, doublePending: false, doubleArmed: false,
+          doubleGameId: null, powerups: S.dealPowerups(s.settings.powerupsPerPlayer) });
+      }
+      return;
+    }
+    case 'preset': {
+      hostOnly();
+      if (f.stage !== 'lobby' || !Object.hasOwn(Show.presets, a.id)) return;
+      f.preset = a.id;
+      f.order = [...Show.presets[a.id]];
+      return;
+    }
     case 'setGames': {
       hostOnly();
       if (f.stage !== 'lobby') throw new Error('Games are locked once you start.');
       const ids = (Array.isArray(a.order) ? a.order : []).filter((id) => D.CATALOG.some((g) => g.id === id));
       if (!ids.length) throw new Error('Pick at least one game.');
       f.order = [...new Set(ids)];
+      f.preset = 'custom';
       return;
     }
     case 'setTheme': {
@@ -475,10 +511,10 @@ function playerAction(p, a) {
       if (people.length < 2) throw new Error('You need at least 2 players.');
       const waiting = people.filter((x) => !x.bot && x.id !== p.id && !f.ready[x.id]);
       if (waiting.length) throw new Error(`Waiting on ${waiting.map((x) => x.name).join(', ')} to tap Ready.`);
+      if (!f.order.some(id => gameById(id).bank || id === 'spotlight')) { D.nextGame(s, ctx()); return; }
       f.stage = 'profile';
-      f.until = Date.now() + D.PROFILE_MS;
+      f.until = Date.now() + (f.preset === 'show' ? 45000 : D.PROFILE_MS);
       s.tv.view = 'lobby';
-      S.announce({ emoji: '📝', title: 'Quick profile!', text: 'A few taps so the game knows what you love.', kind: 'info', ms: 4500 });
       return;
     }
     case 'pause': hostOnly(); D.pause(s); return;
@@ -518,7 +554,7 @@ function flowView() {
   const s = st();
   const f = D.flow(s);
   return {
-    stage: f.stage, order: f.order, idx: f.idx, until: f.until, paused: Boolean(f.paused),
+    preset: f.preset, stage: f.stage, order: f.order, idx: f.idx, until: f.until, paused: Boolean(f.paused),
     ready: Object.keys(f.ready).filter((id) => f.ready[id]),
     profiled: Object.values(s.players).filter((p) => p.profile).map((p) => p.id),
     hostId: s.hostId,

@@ -222,9 +222,9 @@
     if (/^lb/.test(key)) { App.sfx('drumroll'); setTimeout(() => runLeaderboard(key), 900); }
     else if (key === 'podium') { App.sfx('fanfare'); setTimeout(() => { App.fireworks(1.2); App.confetti(1.4); }, 1800); }
     else if (/^award-/.test(key)) {
-      if (/-intro$/.test(key)) App.sfx('fanfare');
+      if (/-intro$/.test(key)) App.sfx('showtime');
       else { App.sfx('drumroll'); setTimeout(() => { App.sfx('ding'); App.confetti(0.9); }, 1500); }
-    } else if (/-reveal$/.test(key)) { setTimeout(() => { App.sfx('reveal'); App.confetti(0.6); }, 900); }
+    } else if (/-reveal$/.test(key)) { App.sfx('drumroll'); setTimeout(() => { App.sfx('reveal'); App.confetti(0.6); }, 900); }
     else if (/answer-correct|scored/.test(key)) { App.sfx('reveal'); App.confetti(0.6); }
     else if (/-go$/.test(key)) App.sfx('ding');
     else if (/^q-|clue|^r-/.test(key)) App.sfx('whoosh');
@@ -381,6 +381,7 @@
   };
   const QUIZ_INTRO = {
     spot: ['One of these is not like the others. Tap it on your phone!', ['👀 Find the odd one out', '⚡ Faster = more points']],
+    spotlight: ['Who wrote that answer?', ['Pick a name', 'Get the story']],
     poll: ['No right answers. Pick what you think most of the room will pick.', ['🐝 Match the majority', '🐺 Lone wolves score nothing']],
     flash: ['A row of pictures appears for a few seconds. Then a question about it.', ['💡 Memorise the row', '⚡ Faster = more points']],
     math: ['Quick sums against the clock. Answer on your phone!', ['🔢 No calculators', '⚡ Faster = more points']],
@@ -442,7 +443,7 @@
       side = `<div class="list-card"><h3>⚡ Fastest</h3>${fastHtml}${fireHtml}</div>`;
     }
     const top = q.kind === 'flash' && q.flash ? flashRow(true) : '';
-    return [`<div class="gframe">${head}${top}${q.kind === 'spot' ? '' : qcard}<div class="reveal-side">${opts}${side}</div></div>`, `q-${L.qIndex}-reveal`];
+    return [`<div class="gframe">${head}${top}${q.kind === 'spot' ? '' : qcard}<div class="reveal-side">${opts}${r.commentary ? `<div class="list-card onair"><h3>🎙️ On air</h3><div class="big-stat">${esc(r.commentary)}</div></div>` : side}</div></div>`, `q-${L.qIndex}-reveal`];
   }
 
   // Green Light: the whole screen is the light.

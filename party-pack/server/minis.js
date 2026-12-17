@@ -159,4 +159,4 @@ function generate(gen, difficulty = 'ramp') {
   return fn ? { questions: fn(difficulty) } : null;
 }
 
-module.exports = { generate, GENERATORS };
+module.exports = { generate, GENERATORS, POLLS };

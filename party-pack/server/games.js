@@ -121,6 +121,8 @@ const quiz = {
     const order = Object.entries(live.answers).sort((a, b) => a[1].at - b[1].at).map(([pid]) => pid);
     live.result = { answer, majority, double: mult > 1, counts, perPlayer, perTeam, paid, doubled, fastest, streaks: { ...live.streaks }, streakBonus,
       byChoice: q.options.map((_, i) => order.filter((pid) => live.answers[pid].choice === i)) };
+    if (poll || q.personal || !q.kind) live.result.commentary = require('./show').commentary(q, live.result);
+    live.result.encore = Boolean(q.personal || (poll && counts.every(Boolean) && counts[0] !== counts[1]));
     live.phase = 'reveal';
   },
 
@@ -144,7 +146,7 @@ const quiz = {
   },
 
   hint: {
-    can: (live, p, game) => live.phase === 'question' && !live.answers[p.id] && !live.hints[p.id] && !(game && game.content.questions[live.qIndex].kind),
+    can: (live, p, game) => live.phase === 'question' && !live.answers[p.id] && !live.hints[p.id] && game && !game.content.questions[live.qIndex].kind && game.content.questions[live.qIndex].options.length >= 4,
     apply: (live, game, p) => { live.hints[p.id] = pickWrong(game.content.questions[live.qIndex], 2); },
   },
 
