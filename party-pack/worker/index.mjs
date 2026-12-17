@@ -20,12 +20,15 @@ export default {
   async fetch(req,env) {
     if (!env.ROOM_KEY) return denied();
     const url = new URL(req.url);
+    const preview = url.searchParams.has('preview');
+    const secret = preview ? env.ROOM_PREVIEW_KEY : env.ROOM_KEY;
+    if (!secret) return denied();
     if (req.headers.get('Upgrade') === 'websocket') {
-      if (!await socketAllowed(url,env.ROOM_KEY)) return denied();
-    } else if (req.method !== 'POST' || !same('Bearer '+env.ROOM_KEY,req.headers.get('Authorization'))) return denied();
+      if (!await socketAllowed(url,secret)) return denied();
+    } else if (req.method !== 'POST' || !same('Bearer '+secret,req.headers.get('Authorization'))) return denied();
     const id = url.pathname.slice(1);
     if (id !== 'directory' && !validCode(id)) return denied();
-    return env.ROOMS.get(env.ROOMS.idFromName(id),{locationHint:'enam'}).fetch(req);
+    return env.ROOMS.get(env.ROOMS.idFromName(preview ? 'preview:'+id : id),{locationHint:'enam'}).fetch(req);
   }
 };
 

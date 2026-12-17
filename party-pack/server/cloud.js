@@ -2,9 +2,10 @@ const { createHmac } = require('node:crypto');
 const { splitRoom, mergeRoom, emptyBook, roomMeta } = require('./privacy');
 
 function cloudStore(key, origin = 'https://party-pack-rooms.bolocreate.workers.dev') {
+  const preview = process.env.VERCEL_ENV === "preview";
   async function call(code, op, ...args) {
     if (!/^(directory|[A-Z0-9]{4})$/.test(code)) throw new Error('Invalid room');
-    const res = await fetch(origin + '/' + code, {
+    const res = await fetch(origin + '/' + code + (preview ? '?preview=1' : ''), {
       method:'POST', redirect:'error', signal:AbortSignal.timeout(6000),
       headers:{Authorization:'Bearer ' + key, 'Content-Type':'application/json'},
       body:JSON.stringify({op,args})
@@ -21,7 +22,7 @@ function cloudStore(key, origin = 'https://party-pack-rooms.bolocreate.workers.d
     socketUrl(code) {
       const until = Date.now() + 3600000;
       const sig = createHmac('sha256',key).update(code + ':' + until).digest('base64');
-      return origin.replace(/^https:/,'wss:') + '/' + code + '?' + new URLSearchParams({until,sig});
+      return origin.replace(/^https:/,'wss:') + '/' + code + '?' + new URLSearchParams({until,sig,...(preview ? {preview:1} : {})});
     },
     async checkReady() { await directory('ping'); },
     async loadBook() {

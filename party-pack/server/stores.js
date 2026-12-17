@@ -176,7 +176,8 @@ function fileStore() {
 let store;
 function getStore() {
   if (!store) {
-    if (process.env.ROOM_KEY) store = require('./cloud').cloudStore(process.env.ROOM_KEY);
+    if (process.env.VERCEL_ENV === 'preview' && process.env.ROOM_PREVIEW_KEY) store = require('./cloud').cloudStore(process.env.ROOM_PREVIEW_KEY);
+    else if (process.env.ROOM_KEY) store = require('./cloud').cloudStore(process.env.ROOM_KEY);
     else if (process.env.VERCEL) throw new Error('Missing ROOM_KEY');
     else store = fileStore();
   }

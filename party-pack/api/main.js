@@ -4,7 +4,7 @@ const { getStore } = require('../server/stores');
 
 module.exports = async (req, res) => {
   const { p, ...query } = req.query || {};
-  if (p === "smoke" && process.env.VERCEL_ENV === "preview" && process.env.VERCEL_GIT_COMMIT_REF === "party-pack-cloud-check") {
+  if (p === "smoke" && process.env.VERCEL_ENV === "preview") {
     res.setHeader("Cache-Control", "no-store");
     return res.json(await require("../server/smoke")(getStore()));
   }
