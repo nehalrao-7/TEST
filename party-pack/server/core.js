@@ -643,7 +643,7 @@ function run(store, roomCode, mutate, opts = {}) {
     const code = canonRoom(roomCode);
     if (!code) throw new HttpError(400, 'Enter a 4-character room code.');
     for (let attempt = 0; attempt < 30; attempt++) {
-      await reapExpired(store, Date.now());
+      if (!store.expiresOnAlarm) await reapExpired(store, Date.now());
       const loaded = await store.loadRoom(code);
       if (!loaded.room) throw new HttpError(404, 'No room with that code. Check the letters and try again.');
       loaded.room.code = code;
@@ -832,7 +832,8 @@ async function handle(store, method, path, body = {}, query = {}) {
 
     if (path === 'view' || path === 'tick') {
       const { result, version } = await run(store, needRoom(body), () => viewFor(body.role, body.token, body.tvSecret), { gate: () => callerGate(body) });
-      if (result.role === 'player' && store.seen) await store.seen(ROOM + ':' + result.me.id).catch(() => {});
+      if (result.role === 'player' && store.seen) await store.seen(needRoom(body) + ':' + result.me.id).catch(() => {});
+      if (store.socketUrl) result.socketUrl = store.socketUrl(needRoom(body));
       return { json: { ...result, version } };
     }
 

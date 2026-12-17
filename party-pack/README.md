@@ -52,9 +52,16 @@ day, most-played games and themes. It auto-refreshes every few seconds.
 
 - Switched on by setting `ADMIN_KEY` (10+ characters). Without it `/admin` says it is off and the API returns 404.
 - Counts only: no names, emails or answers are stored or shown.
-- History is one small row per party in `<prefix>_history`, written when a party reaches the podium, or when an
-  unfinished room expires. The server creates the table itself if its database login allows;
-  otherwise run `migrations/003_history.sql` once. History starts from the day it is switched on.
+- The Cloudflare directory stores the latest 500 anonymous party summaries.
+
+## Hosted rooms
+Deploy the Worker from `worker/` with its SQLite Durable Object migration.
+Set the same random 32-byte hex secret as ROOM_KEY in Worker secrets and Vercel production.
+Use the Worker origin in `server/cloud.js`. Vercel handles the game rules and player authentication.
+Each room has a private Durable Object with a 12-hour inactivity expiry. Signed WebSockets
+carry version numbers. Phones poll when WebSockets are unavailable. The directory keeps
+the room index, rate limits, anonymous summaries and question history for players using email.
+The SQL migrations are legacy files and are no longer needed.
 
 ## Run locally
 ```bash
@@ -66,10 +73,7 @@ GAME_SPEED=8 npm start    # every clock 8× faster, for testing
 ## Settings (environment)
 | Variable | Purpose |
 |---|---|
-| `DATABASE_URL` | Postgres connection (file storage in `data/` when unset) |
-| `DB_PREFIX` | Table prefix, e.g. `dgo` (default `dgn`) so it can share a database |
 | `PHONE_PEPPER` | Secret mixed into email fingerprints |
-| `SUPABASE_URL`, `SUPABASE_KEY` | Optional live "refresh" nudges |
 | `RESEND_API_KEY`, `MAIL_FROM` | Optional: email rejoin codes via Resend |
 | `ADMIN_KEY` | Turns on the live dashboard at `/admin`. 10+ characters; leave unset to keep it off |
 | `GAME_SPEED` | Test only. Never set in production |

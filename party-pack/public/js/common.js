@@ -12,7 +12,7 @@
       return this.canonRoom(new URLSearchParams(location.search).get('room'));
     },
 
-    // Live connection: fetch our view over HTTP, refresh whenever Supabase Realtime says the
+    // Live connection: fetch our view over HTTP, refresh whenever the room socket says the
     // game changed (or every few seconds as a fallback), and ask the server to tick when a
     // timer runs out. Returns an object with a socket-like emit(kind, action, cb).
     connect(role, token, onState, onAuthError) {
@@ -49,6 +49,7 @@
           failures = 0;
           document.body.classList.remove('offline');
           apply(data);
+          if (data.socketUrl) openSocket(data.socketUrl);
         } catch {
           if (++failures >= 2) document.body.classList.add('offline');
         } finally {
@@ -58,20 +59,22 @@
       }
       const soon = () => { clearTimeout(debounce); debounce = setTimeout(refresh, 60 + Math.random() * 140); };
 
-      App.meta.then((meta) => {
-        const rt = meta.realtime;
-        if (rt && window.supabase) {
-          const client = window.supabase.createClient(rt.url, rt.key);
-          // The channel only carries "something changed" nudges for this room. Nothing on it is
-          // trusted: each nudge just makes us fetch our own view (rate-limited by soon()).
-          client.channel(rt.channel + ':' + App.room).on('broadcast', { event: 'state' }, ({ payload }) => {
-            if (!payload || Number(payload.v) > version) soon();
-          }).subscribe();
-          setInterval(refresh, role === 'player' ? 8000 : 5000);
-        } else {
-          setInterval(refresh, 1200);
-        }
-      }).catch(() => setInterval(refresh, 1500));
+      let socket, retryAt = 0, lastCheck = 0;
+      function openSocket(url) {
+        if (stopped || socket || Date.now() < retryAt) return;
+        try {
+          socket = new WebSocket(url);
+          socket.onmessage = event => { if (Number(event.data) > version) soon(); };
+          socket.onclose = () => { socket = null; retryAt = Date.now() + 5000; };
+        } catch { retryAt = Date.now() + 10000; }
+      }
+      // Deadlines still run locally. A slower heartbeat maintains presence and
+      // catches missing updates. Fall back to polling while the socket is offline.
+      const poll = setInterval(() => {
+        if (socket?.readyState === 1 && Date.now() - lastCheck < 7500) return;
+        lastCheck = Date.now();
+        refresh();
+      },1200);
       document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
       refresh();
 
@@ -86,7 +89,7 @@
             })
             .catch(() => cb && cb({ error: 'Connection problem — try again.' }));
         },
-        disconnect() { stopped = true; clearTimeout(deadlineTimer); },
+        disconnect() { stopped = true; clearTimeout(deadlineTimer); clearInterval(poll); socket?.close(); },
       };
     },
 
