@@ -283,3 +283,45 @@ body.hook-screen .hook-judge > * { text-shadow: 0 .12rem .6rem rgba(0, 0, 0, .8)
   }
   @keyframes beams { from { transform:skewX(-12deg) } to { transform:skewX(12deg) } }
 }
+
+/* Broadcast stage */
+.tv-wrap { isolation:isolate; }
+.tv-wrap::before { content:""; position:fixed; z-index:-1; pointer-events:none; inset:0;
+  background:radial-gradient(ellipse at 50% -10%,color-mix(in srgb,var(--accent-2) 38%,transparent),transparent 63%),
+    radial-gradient(ellipse at 100% 100%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 44%); }
+.tv-controls { position:fixed; left:2.6rem; bottom:1.25rem; z-index:55; display:flex; gap:.45rem; }
+.tv-controls button { background:var(--surface); color:var(--text); border:1px solid var(--line); border-radius:.8rem; cursor:pointer; font:inherit; font-size:.87rem; padding:.55rem .78rem; }
+.tv-gate #switchTv,.hook-dancing .tv-controls { display:none; }
+#pair { display:flex; gap:.7rem; padding:1rem; }
+#pair input { width:19rem; font-size:1.45rem; text-align:center; text-transform:uppercase; }
+#pair #pairRoom { width:9rem; }
+#pair .btn { font-size:1.25rem; }
+.broadcast { display:inline-block; font-weight:800; font-size:1.02rem; letter-spacing:.18em; color:var(--on-accent); background:var(--accent); border-radius:4rem; padding:.48rem 1.25rem; }
+.lobby-hero h1,.intro h1 { font-style:italic; letter-spacing:-.055em; text-shadow:0 .07em 0 color-mix(in srgb,var(--accent-2) 70%,black); }
+.tv-foot { flex-direction:column; align-items:center; gap:.45rem; }
+#rail { display:flex; gap:.3rem; align-items:center; }
+#rail span { border:1px solid var(--line); border-radius:5rem; background:var(--surface); font-size:1rem; padding:.35rem .58rem; white-space:nowrap; }
+#rail b { display:none; }
+#rail .current { color:var(--on-accent); background:var(--accent); }
+#rail .current b { display:inline; }
+#rail .past { opacity:.46; }
+.mini-top:empty, #rail:empty { display:none; }
+.tv .duel { display:grid; width:94%; grid-template-columns:1fr auto 1fr; align-items:center; gap:1rem; font-size:2.7rem; }
+.tv .duel strong { background:var(--optA); color:var(--optA-ink); display:grid; place-items:center; border-radius:2rem; padding:2rem; min-height:13rem; }
+.tv .duel strong:last-of-type { background:var(--optB); color:var(--optB-ink); }
+.tv .duel i { font-weight:900; }
+@media (prefers-reduced-motion:no-preference) {
+  .duel strong,.intro .broadcast { animation:take-stage .6s var(--spring) both; }
+  .duel strong:last-of-type { animation-delay:.25s; }
+  .duel i { animation:take-stage .5s .55s var(--spring) both; }
+  #rail .current { animation:take-stage .4s var(--spring) both; }
+  .stage[data-key$="-intro"] .intro h1 { animation:headline .75s var(--spring) .1s both; }
+  @keyframes take-stage { from {opacity:0;transform:translateY(2rem) rotate(-7deg) scale(.7)} to {opacity:1;transform:none} }
+  @keyframes headline { from {opacity:0;letter-spacing:-.13em;transform:scale(.65)} to {opacity:1;transform:scale(1)} }
+}
+.podium .close-call { display:flex; align-items:center; flex-wrap:wrap; justify-content:center; gap:1rem; margin-top:.5rem; font-size:1.05rem; }
+.close-call b { color:var(--accent); }
+.podium:has(.close-call) h1 { margin-bottom:.25rem; }
+@media (prefers-reduced-motion:no-preference) {
+  .close-call { animation:rise-in .6s 2s both; }
+}

@@ -21,6 +21,9 @@ const REFLEX_REVEAL_MS = 4500 / SPEED;
 // Games with a `bank` draw questions from the packs; games with a `gen` are mini games made
 // fresh each time (server/minis.js) and work in any language. `mins` is a rough length.
 const CATALOG = [
+  { id:'warp', type:'quiz', gen:'warp', title:'Time Warp', emoji:'⏳', mode:'individual', mini:true, mins:2, blurb:'Pick the event that happened first' },
+  { id:'pitch', type:'quiz', gen:'pitch', title:'Sell It!', emoji:'📣', mode:'individual', mini:true, mins:2, blurb:'Argue for an absurd idea, then vote' },
+  { id:'rewind', type:'quiz', gen:'rewind', title:'Room Rewind', emoji:'⏪', mode:'individual', mini:true, mins:1, blurb:'Remember earlier votes or play Time Warp if there were none' },
   { id: 'spotlight', type: 'quiz', gen: 'spotlight', title: 'Who Said That?', emoji: '🎙️', mode: 'individual', mini: true, mins: 2, blurb: 'Guess who wrote each answer' },
   { id: 'g1', type: 'quiz', bank: 'movie', title: 'Guess the Movie', emoji: '🎬', mode: 'team', mins: 3, blurb: 'Name the film from emoji clues' },
   { id: 'g4', type: 'quiz', bank: 'quiz', title: 'Quick Quiz', emoji: '⚡', mode: 'individual', mins: 4, blurb: 'Ten questions, faster answers score more' },

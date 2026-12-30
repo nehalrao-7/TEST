@@ -2,7 +2,10 @@
 
 See [the host guide](START%20HERE.txt) for a same-Wi-Fi playtest. With a source checkout run `npm ci` first. The packaged kit already includes the dependencies.
 
-- **The Live Show** opens with optional personal clues, then Hive Mind, Who Said That?, Spot It, Quick Quiz and Green Light. If nobody submits a unique clue, the show skips that round.
+- **The Live Show** opens with optional personal clues, then Hive Mind, Who Said That?, Spot It, Quick Quiz, Green Light and Room Rewind. If nobody submits a unique clue, the show skips that round.
+- **GTA Throwback** mixes local landmarks, Canadian pop culture and internet nostalgia with a live debate.
+- **Friends Night** is about the people in the room. Try Shuffle the three clues under Personal questions.
+- **All Ages** skips typing and mixes visual games, voting, memory and Time Warp.
 - **Quick Chaos** skips the profile and goes straight to three mini games.
 - **The Marathon** uses the original five games. Customize any lineup in the lobby.
 - Guests use nicknames. Optional email enables PIN recovery. Hosts can start a rematch in the same room. The scorecard only contains your own result.
@@ -12,6 +15,9 @@ See [the host guide](START%20HERE.txt) for a same-Wi-Fi playtest. With a source 
 
 | Game | What happens | Needs the question packs? |
 |---|---|---|
+| ⏳ Time Warp | Choose which event came first, then see both years | no |
+| 📣 Sell It! | Pitch one of two choices for 15 seconds, then vote | no |
+| ⏪ Room Rewind | Recall the winning answers and ties from the room’s earlier votes | no |
 | 🎙️ Who Said That? | Match voluntary clues to players | no |
 | 🎬 Guess the Movie | Name the film from emoji clues | yes |
 | ⚡ Quick Quiz | Ten questions, faster answers score more | yes |

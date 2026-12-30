@@ -3,6 +3,17 @@
   const { esc, fmt } = App;
   const $ = (id) => document.getElementById(id);
 
+  $('wide').onclick = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch { App.toast('Use your browser’s fullscreen control.'); }
+  };
+  $('switchTv').onclick = () => {
+    if (sock) sock.disconnect();
+    localStorage.removeItem('dgn_tv_room');
+    location.replace('/tv');
+  };
   $('logoMark').innerHTML = App.mark(30);
   let S = null;
   const prev = { sceneKey: null, buzzKey: null, players: null };
@@ -148,9 +159,19 @@
   }
   function showGate(msg) {
     document.body.classList.add('tv-gate');
-    $('stage').innerHTML = `<div class="gate">${App.mark(110)}<h1>Open the TV</h1><p>Tap “Open on TV” on any player’s phone and open that link here.</p>
+    $('stage').innerHTML = `<div class="gate">${App.mark(110)}<h1>Open the TV</h1><p>Tap TV in the phone lobby to find your room and private TV key.</p>
+      <form id="pair"><input aria-label="Room code" id="pairRoom" placeholder="Room" maxlength="4" required>
+        <input aria-label="TV key" id="pairKey" placeholder="TV key" maxlength="16" required autocomplete="off">
+        <button class="btn">Join show</button></form>
       <p class="fine">Dance videos play from YouTube. Fonts load from Google. Cloudflare syncs live rooms.</p>
       ${msg ? `<p class="gate-err">${esc(msg)}</p>` : ''}</div>`;
+    $('pair').onsubmit = event => {
+      event.preventDefault();
+      const code = App.canonRoom($('pairRoom').value);
+      const key = $('pairKey').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+      if (!code || key.length !== 12) { App.toast('Enter the four-character room and 12-character TV key.'); return; }
+      location.replace('/tv?room='+code+'#tv='+key);
+    };
   }
   function bootTv() {
     const code = App.roomFromQuery() || App.canonRoom((() => { try { return localStorage.getItem('dgn_tv_room'); } catch { return ''; } })());
@@ -192,6 +213,13 @@
         .map((t, i) => `<div class="m"><i>${i + 1}</i><span class="avatar" style="--c:${t.color}">${esc(t.emoji)}</span>${esc(String(t.name).replace(/^Team /, ''))}<b>${fmt(t.gamePoints || t.total)}</b></div>`).join('')
       : S.players.slice(0, 3).filter((p) => p.score > 0).map((p, i) => `<div class="m"><i>${i + 1}</i>${av(p)}${esc(p.name)}<b>${fmt(p.score)}</b></div>`).join('');
     App.patch($('miniTop'), S.tv.view === 'game' ? mini : '');
+    document.body.dataset.act = S.live?.gen || '';
+    const f = S.flow;
+    const rail = f.order.map((id,i)=>{
+      const entry = f.catalog.find(g=>g.id===id);
+      return `<span class="${i===f.idx?'current':i<f.idx?'past':''}">${entry?.emoji || '★'} <b>${esc(entry?.title || '')}</b></span>`;
+    }).join('');
+    App.patch($('rail'), ['game','lobby','profile','standings'].includes(f.stage) ? rail : '');
     App.patch($('ticker'), `<span class="join-hint">Join at <b>${esc(location.host)}</b> · Room <b>${esc(S.code || '')}</b></span>`);
     detectArrivals();
 
@@ -207,6 +235,7 @@
     document.body.classList.toggle('in-game', view === 'game');
     ['lobby', 'leaderboard', 'podium', 'awards'].forEach((v) => document.body.classList.toggle('view-' + v, view === v));
     const stage = $('stage');
+    if (view === 'lobby') lbAnimated.clear();
     if (key !== prev.sceneKey) {
       stage.innerHTML = `<div class="scene enter"></div>`;
       prev.sceneKey = key;
@@ -219,7 +248,8 @@
   }
 
   function onSceneChange(key) {
-    if (/^lb/.test(key)) { App.sfx('drumroll'); setTimeout(() => runLeaderboard(key), 900); }
+    if (/-intro$/.test(key) && !key.startsWith('award')) App.sfx('showtime');
+    else if (/^lb/.test(key)) { App.sfx('drumroll'); setTimeout(() => runLeaderboard(key), 900); }
     else if (key === 'podium') { App.sfx('fanfare'); setTimeout(() => { App.fireworks(1.2); App.confetti(1.4); }, 1800); }
     else if (/^award-/.test(key)) {
       if (/-intro$/.test(key)) App.sfx('showtime');
@@ -273,16 +303,16 @@
     const done = new Set((S.flow && S.flow.profiled) || []);
     return `<div class="lobby">
       <div class="lobby-hero">
-        ${App.mark(120)}
+        <div class="broadcast">● ON AIR</div>
         <h1>${esc(S.eventName || 'Party Pack')}</h1>
-        <p class="sub">${profiling ? 'Everyone’s filling in a quick profile on their phone…' : 'Scan to join, or enter the code on your phone.'}</p>
+        <p class="sub">${profiling ? 'Add a clue or skip on your phone.' : 'Scan to join, or enter the code on your phone.'}</p>
         <div class="join-box">
           <img src="/api/qr.svg?u=${encodeURIComponent(url)}" alt="QR code to join" />
           <div><div class="eyebrow">Room code</div><div class="room-code">${esc(S.code || '').split('').map((c, i) => `<span style="--i:${i}">${c}</span>`).join('')}</div><div class="where">${esc(location.host)}</div></div>
         </div>
       </div>
       <div class="guests">
-        <div class="guest-head"><h2>Players</h2><span>${ps.length} in</span></div>
+        <div class="guest-head"><h2>Players</h2><span>${profiling ? done.size : S.flow.ready.length} / ${ps.length} ready</span></div>
         <div class="lobby-players">${ps.map((p) => `<div class="pl ${p.online ? '' : 'off'} ${newIds.has(p.id) ? 'new' : ''} ${profiling && done.has(p.id) ? 'done' : ''}">${av(p)}<span class="nm">${esc(p.name)}</span></div>`).join('') || '<div class="empty">Waiting for the first player…</div>'}</div>
       </div>
     </div>`;
@@ -349,7 +379,8 @@
     const top = S.players.slice(0, 3);
     const order = [top[1], top[0], top[2]];
     const cls = ['p2', 'p1', 'p3'];
-    return `<div class="podium"><div class="eyebrow">Final results</div><h1>Champions of the night</h1><div class="pods">${order.map((p, i) => p ? `<div class="pod ${cls[i]}">${av(p)}<div class="nm">${esc(p.name)}</div><div class="sc">${fmt(p.score)} pts</div><div class="blk">${cls[i][1]}</div></div>` : '<div class="pod"></div>').join('')}</div></div>`;
+    const highlight = S.highlight ? `<div class="close-call"><b>${esc(S.highlight.title)}</b>${S.highlight.options.map(x=>`<span>${esc(x.name)} · ${x.votes}</span>`).join('')}</div>` : '';
+    return `<div class="podium"><div class="eyebrow">Final results</div><h1>Champions of the night</h1><div class="pods">${order.map((p, i) => p ? `<div class="pod ${cls[i]}">${av(p)}<div class="nm">${esc(p.name)}</div><div class="sc">${fmt(p.score)} pts</div><div class="blk">${p.rank}</div></div>` : '<div class="pod"></div>').join('')}</div>${highlight}</div>`;
   }
 
   // ---------------- Awards ----------------
@@ -374,12 +405,15 @@
     const fn = { quiz: quizScene, jeopardy: jeopardyScene, kbc: kbcScene, hookstep: hookScene, reflex: reflexScene }[L.type] || ((x) => [intro(x, ''), 'custom']);
     return fn(L);
   }
-  const intro = (L, sub, rules = []) => `<div class="intro"><div class="em">${esc(L.emoji)}</div><h1>${esc(L.title)}</h1><p>${sub}</p>${rules.length ? `<div class="rules">${rules.map((r) => `<span>${r}</span>`).join('')}</div>` : ''}</div>`;
+  const intro = (L, sub, rules = []) => `<div class="intro"><div class="broadcast">${S.flow.idx===S.flow.order.length-1?'GRAND FINALE':'ACT '+(S.flow.idx+1)+' / '+S.flow.order.length}</div><div class="em">${esc(L.emoji)}</div><h1>${esc(L.title)}</h1><p>${sub}</p>${rules.length ? `<div class="rules">${rules.map((r) => `<span>${r}</span>`).join('')}</div>` : ''}</div>`;
   const lockins = (ids) => {
     const on = new Set(ids || []);
     return `<div class="lockins">${S.players.filter((p) => p.online || on.has(p.id)).map((p) => `<div class="lk ${on.has(p.id) ? 'on' : ''}">${av(p)}<small>${esc(p.name)}</small></div>`).join('')}</div>`;
   };
   const QUIZ_INTRO = {
+    pitch: ['Pick a side and sell it out loud. Then everyone votes.', ['15 seconds to pitch', 'Majority scores']],
+    warp: ['Which happened first?', ['Pick the earlier event', 'Both years revealed']],
+    rewind: ['How did this room vote earlier?', ['Remember the winner', 'Ties count too']],
     spot: ['One of these is not like the others. Tap it on your phone!', ['👀 Find the odd one out', '⚡ Faster = more points']],
     spotlight: ['Who wrote that answer?', ['Pick a name', 'Get the story']],
     poll: ['No right answers. Pick what you think most of the room will pick.', ['🐝 Match the majority', '🐺 Lone wolves score nothing']],
@@ -405,13 +439,17 @@
     const flashRow = (still) => { const per = (L.opensAt - L.flashAt - 500) / q.flash.length; return `<div class="flash-row ${still ? 'still' : ''}">${q.flash.map((e, i) => `<span style="animation-delay:${still ? 0 : Math.round(L.flashAt + i * per - App.now())}ms">${esc(e)}</span>`).join('')}</div>`; };
 
     if (L.phase === 'question') {
+      if (waiting && L.gen === 'pitch') return [`<div class="gframe">${head}${qcard}<div class="mid">
+        <div class="broadcast">PITCH OUT LOUD · <b data-count="${L.opensAt}"></b>s</div>
+        <div class="duel">${q.options.map(x=>`<strong>${esc(x)}</strong>`).join('<i>VS</i>')}</div>
+        <div>Choose a side. Make the room believe it.</div></div></div>`,`pitch-${L.qIndex}`];
       if (waiting && q.kind === 'flash') {
         at(L.flashAt);
         if (now < L.flashAt || !q.flash) return [`<div class="gframe">${head}<div class="mid"><div class="get-ready">Memorise the row…</div></div>${lockins([])}</div>`, `q-${L.qIndex}-w`];
         return [`<div class="gframe">${head}${timerBar(L.flashAt, L.opensAt)}<div class="mid">${flashRow()}</div></div>`, `q-${L.qIndex}-flash`];
       }
       if (waiting) return [`<div class="gframe">${head}${qcard}<div class="mid"><div class="countdown-big" data-count="${L.opensAt}"></div></div>${lockins([])}</div>`, `q-${L.qIndex}-w`];
-      const cls = q.kind === 'poll' ? 'two' : q.kind === 'flash' ? 'emoji' : '';
+      const cls = q.options.length === 2 ? 'two' : q.kind === 'flash' ? 'emoji' : '';
       const opts = q.kind === 'spot' ? spot(null) : `<div class="opts ${cls}">${q.options.map((o, i) => `<div class="opt o${i}" style="--i:${i}">${shapeK(i)}<span>${esc(o)}</span></div>`).join('')}</div>`;
       return [`<div class="gframe">${head}${timerBar(L.opensAt, L.deadline)}${q.kind === 'spot' ? `<div class="spot-lead">${esc(q.q)}</div>` : qcard}${opts}${lockins(L.answeredIds)}</div>`, `q-${L.qIndex}`];
     }
@@ -422,7 +460,7 @@
     let opts;
     if (q.kind === 'spot') opts = spot(r.answer);
     else {
-      opts = `<div class="opts reveal ${q.kind === 'poll' ? 'two' : q.kind === 'flash' ? 'emoji' : ''}">${q.options.map((o, i) => {
+      opts = `<div class="opts reveal ${q.options.length === 2 ? 'two' : q.kind === 'flash' ? 'emoji' : ''}">${q.options.map((o, i) => {
         const faces = (r.byChoice && r.byChoice[i] || []).slice(0, 8).map((pid) => av(player(pid))).join('');
         const pct = Math.round((100 * r.counts[i]) / total);
         return `<div class="opt o${i} ${wins.has(i) ? 'win' : 'out'}" style="--i:${i}">${shapeK(i)}<span>${esc(o)}</span><span class="faces">${faces}</span><b class="n">${q.kind === 'poll' ? pct + '%' : r.counts[i]}</b></div>`;

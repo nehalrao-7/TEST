@@ -1,8 +1,192 @@
 # Party Pack — question packs
 
-70 packs, 2157 questions. The right answer is in **bold**, wrong options follow. [1] very easy … [5] very hard.
+80 packs, 2357 questions. The right answer is in **bold**, wrong options follow. [1] very easy … [5] very hard.
 
 ## For everyone
+
+### 💾 Internet throwbacks
+
+- [1] Name the app or site. Send a disappearing photo and protect your streak — **Snapchat** · Instagram · Club Penguin · Lyft
+- [1] Name the app or site. You could poke someone or write on their Wall — **Facebook** · Vine · Minecraft · Twitch
+- [1] Name the app or site. The original home of the blue bird and a 140-character limit — **Twitter** · Tinder · Wordle · Myspace
+- [1] Name the app or site. A camera logo and the Valencia filter — **Instagram** · Spotify · Duolingo · MSN Messenger
+- [2] Name the app or site. Six-second looping videos — **Vine** · Club Penguin · Discord · Tumblr
+- [2] Name the app or site. Swipe right for a match, swipe left to pass — **Tinder** · Minecraft · Pinterest · Draw Something
+- [2] Name the app or site. Make a playlist and see your year Wrapped — **Spotify** · Wordle · Lyft · Neopets
+- [2] Name the app or site. A penguin avatar, an igloo and a pet puffle — **Club Penguin** · Duolingo · Twitch · Snapchat
+- [3] Name the app or site. Move blocks with a pickaxe and fear the Creeper — **Minecraft** · Discord · Myspace · Facebook
+- [3] Name the app or site. A daily five-letter puzzle with yellow and green tiles — **Wordle** · Pinterest · MSN Messenger · Twitter
+- [3] Name the app or site. Green owl reminding you to practise Spanish — **Duolingo** · Lyft · Tumblr · Instagram
+- [3] Name the app or site. Join a server and hop into a voice channel — **Discord** · Twitch · Draw Something · Vine
+- [4] Name the app or site. Pin wedding ideas to boards — **Pinterest** · Myspace · Neopets · Tinder
+- [4] Name the app or site. A pink moustache on a rideshare car back in the day — **Lyft** · MSN Messenger · Snapchat · Spotify
+- [4] Name the app or site. Watch gamers live and send a Kappa emote — **Twitch** · Tumblr · Facebook · Club Penguin
+- [4] Name the app or site. Pick your Top 8 friends — **Myspace** · Draw Something · Twitter · Minecraft
+- [5] Name the app or site. Send a nudge that shook your friend’s chat window — **MSN Messenger** · Neopets · Instagram · Wordle
+- [5] Name the app or site. Reblogs and a dashboard full of GIFs — **Tumblr** · Snapchat · Vine · Duolingo
+- [5] Name the app or site. The drawing game that makes you guess what your friends sketched, from OMGPOP — **Draw Something** · Facebook · Tinder · Discord
+- [5] Name the app or site. Collect virtual pets and spend Neopoints in Neopia — **Neopets** · Twitter · Spotify · Pinterest
+
+### 🥟 Snack passport
+
+- [1] What am I eating? Fries buried under cheese curds and gravy — **Poutine** · Samosa · Tiramisu · Doubles
+- [1] What am I eating? Rice and seaweed rolls sliced into bite-sized circles in Japan — **Maki** · Bagel · Baklava · Arancino
+- [1] What am I eating? A Mexican tortilla folded around a filling, often sold al pastor — **Taco** · Bánh mì · Dim sum · Phở
+- [1] What am I eating? A triangular pastry stuffed with spiced potatoes and peas — **Samosa** · Paella · Ube · Pide
+- [2] What am I eating? A dough ring boiled before baking, famous in Montréal — **Bagel** · Tiramisu · Okonomiyaki · Ceviche
+- [2] What am I eating? A Vietnamese baguette sandwich with pickled carrot and daikon — **Bánh mì** · Baklava · Bibimbap · Injera
+- [2] What am I eating? A Spanish saffron rice dish cooked in a wide shallow pan — **Paella** · Dim sum · Doubles · Brigadeiro
+- [2] What am I eating? An Italian dessert layered with coffee-soaked ladyfingers — **Tiramisu** · Ube · Arancino · Poutine
+- [3] What am I eating? A stack of flaky phyllo with nuts and syrup — **Baklava** · Okonomiyaki · Phở · Maki
+- [3] What am I eating? Steamed buns, dumplings and tea on a Cantonese brunch table — **Dim sum** · Bibimbap · Pide · Taco
+- [3] What am I eating? A rich purple yam from the Philippines used in ice cream — **Ube** · Doubles · Ceviche · Samosa
+- [3] What am I eating? A Japanese savoury pancake with cabbage, often topped with bonito flakes — **Okonomiyaki** · Arancino · Injera · Bagel
+- [4] What am I eating? A Korean bowl of mixed rice, meat and vegetables with gochujang — **Bibimbap** · Phở · Brigadeiro · Bánh mì
+- [4] What am I eating? A Trinidadian street snack of two bara with curried chickpeas — **Doubles** · Pide · Poutine · Paella
+- [4] What am I eating? A Sicilian deep-fried rice ball with a filling — **Arancino** · Ceviche · Maki · Tiramisu
+- [4] What am I eating? A Vietnamese noodle soup with fragrant broth and fresh herbs — **Phở** · Injera · Taco · Baklava
+- [5] What am I eating? A Turkish boat-shaped flatbread with toppings — **Pide** · Brigadeiro · Samosa · Dim sum
+- [5] What am I eating? A Peruvian dish of fish cured in citrus juice — **Ceviche** · Poutine · Bagel · Ube
+- [5] What am I eating? A spongy flatbread often made with teff in Ethiopia — **Injera** · Maki · Bánh mì · Okonomiyaki
+- [5] What am I eating? A Brazilian chocolate sweet rolled in sprinkles and made with condensed milk — **Brigadeiro** · Taco · Paella · Bibimbap
+
+### 🦦 Wild surprises
+
+- [1] Which animal has black and white stripes and belongs to the horse family? — **Zebra** · Octopus · Platypus · Axolotl
+- [1] Which animal has a pouch and hops on powerful back legs in Australia? — **Kangaroo** · Beaver · Flamingo · Narwhal
+- [1] Which animal is the tallest living land animal? — **Giraffe** · Giant panda · Whale shark · Capybara
+- [1] Which animal has eight arms, three hearts and blue blood? — **Octopus** · Bat · Skunk · Komodo dragon
+- [2] Which animal builds dams and has a flat paddle-shaped tail? — **Beaver** · Platypus · Koala · Kākāpō
+- [2] Which animal is a black-and-white bear with a taste for bamboo? — **Giant panda** · Flamingo · Wombat · Okapi
+- [2] Which animal can fly and is a mammal that often hangs upside down? — **Bat** · Whale shark · Axolotl · Pangolin
+- [2] Which animal has a bill like a duck and lays eggs despite being a mammal? — **Platypus** · Skunk · Narwhal · Zebra
+- [3] Which animal is a pink bird that feeds with its bill upside down? — **Flamingo** · Koala · Capybara · Kangaroo
+- [3] Which animal is the largest fish alive and has a spotted back? — **Whale shark** · Wombat · Komodo dragon · Giraffe
+- [3] Which animal can eject a foul-smelling spray and is famous for its white stripe? — **Skunk** · Axolotl · Kākāpō · Octopus
+- [3] Which animal has fingerprints remarkably similar to humans and eats eucalyptus? — **Koala** · Narwhal · Okapi · Beaver
+- [4] Which animal produces cube-shaped droppings? — **Wombat** · Capybara · Pangolin · Giant panda
+- [4] Which animal is a salamander known for keeping its feathery external gills as an adult? — **Axolotl** · Komodo dragon · Zebra · Bat
+- [4] Which animal has an elongated tooth that looks like a unicorn horn in Arctic waters? — **Narwhal** · Kākāpō · Kangaroo · Platypus
+- [4] Which animal is the largest living rodent? — **Capybara** · Okapi · Giraffe · Flamingo
+- [5] Which animal is a venomous lizard native to Indonesian islands and the largest living lizard? — **Komodo dragon** · Pangolin · Octopus · Whale shark
+- [5] Which animal is a flightless New Zealand parrot active mostly at night? — **Kākāpō** · Zebra · Beaver · Skunk
+- [5] Which animal has a striped rear like a zebra but is the giraffe’s closest living relative? — **Okapi** · Kangaroo · Giant panda · Koala
+- [5] Which animal is a scaly mammal that curls up when threatened and feeds on ants? — **Pangolin** · Giraffe · Bat · Wombat
+
+### 🛫 Boarding pass
+
+- [1] Which city are we flying to? JFK, yellow cabs and Central Park — **New York City** · Tokyo · Sydney · Mumbai
+- [1] Which city are we flying to? CDG, the Louvre and the Eiffel Tower — **Paris** · Toronto · Rome · Rio de Janeiro
+- [1] Which city are we flying to? LHR, red double-deckers and Big Ben — **London** · Dubai · Vancouver · Cape Town
+- [1] Which city are we flying to? HND, Shibuya Crossing and the Imperial Palace — **Tokyo** · Los Angeles · Barcelona · Buenos Aires
+- [2] Which city are we flying to? YYZ, Queen Street West and the CN Tower — **Toronto** · Sydney · Singapore · Lisbon
+- [2] Which city are we flying to? DXB, the Burj Khalifa and the Palm Jumeirah — **Dubai** · Rome · Amsterdam · Bangkok
+- [2] Which city are we flying to? LAX, Venice Beach and the Hollywood sign — **Los Angeles** · Vancouver · Mumbai · Reykjavík
+- [2] Which city are we flying to? SYD, the Harbour Bridge and Bondi Beach — **Sydney** · Barcelona · Rio de Janeiro · New York City
+- [3] Which city are we flying to? FCO, the Colosseum and the Trevi Fountain — **Rome** · Singapore · Cape Town · Paris
+- [3] Which city are we flying to? YVR, Stanley Park and Granville Island — **Vancouver** · Amsterdam · Buenos Aires · London
+- [3] Which city are we flying to? BCN, Park Güell and the Sagrada Família — **Barcelona** · Mumbai · Lisbon · Tokyo
+- [3] Which city are we flying to? SIN, Gardens by the Bay and the Merlion — **Singapore** · Rio de Janeiro · Bangkok · Toronto
+- [4] Which city are we flying to? AMS, the Rijksmuseum and the Jordaan — **Amsterdam** · Cape Town · Reykjavík · Dubai
+- [4] Which city are we flying to? BOM, Marine Drive and the Gateway of India — **Mumbai** · Buenos Aires · New York City · Los Angeles
+- [4] Which city are we flying to? GIG, Copacabana and Sugarloaf Mountain — **Rio de Janeiro** · Lisbon · Paris · Sydney
+- [4] Which city are we flying to? CPT, Table Mountain and the V&A Waterfront — **Cape Town** · Bangkok · London · Rome
+- [5] Which city are we flying to? EZE, La Boca and the Casa Rosada — **Buenos Aires** · Reykjavík · Tokyo · Vancouver
+- [5] Which city are we flying to? LIS, yellow trams and the Belém Tower — **Lisbon** · New York City · Toronto · Barcelona
+- [5] Which city are we flying to? BKK, the Grand Palace and Wat Arun — **Bangkok** · Paris · Dubai · Singapore
+- [5] Which city are we flying to? KEF, Hallgrímskirkja and the Sun Voyager — **Reykjavík** · London · Los Angeles · Amsterdam
+
+### 🏅 Call the sport
+
+- [1] Name the sport. Slam dunk, shot clock, free throw — **Basketball** · Baseball · Rugby union · Formula One
+- [1] Name the sport. Penalty kick, offside, goalkeeper and a round ball — **Soccer** · Tennis · Curling · Rowing
+- [1] Name the sport. Blue line, icing, slapshot — **Ice hockey** · Golf · Badminton · Sport climbing
+- [1] Name the sport. Home run, dugout, seventh-inning stretch — **Baseball** · Cricket · Volleyball · Figure skating
+- [2] Name the sport. Love, deuce, grass courts — **Tennis** · Rugby union · Fencing · Water polo
+- [2] Name the sport. Birdie, bogey, sand trap — **Golf** · Curling · Artistic gymnastics · Road cycling
+- [2] Name the sport. Wicket, over, googly — **Cricket** · Badminton · Formula One · Polo
+- [2] Name the sport. Scrum, lineout, try — **Rugby union** · Volleyball · Rowing · Basketball
+- [3] Name the sport. Broom, button, skip and a stone — **Curling** · Fencing · Sport climbing · Soccer
+- [3] Name the sport. Shuttlecock, net, smash — **Badminton** · Artistic gymnastics · Figure skating · Ice hockey
+- [3] Name the sport. Libero, set, spike — **Volleyball** · Formula One · Water polo · Baseball
+- [3] Name the sport. Foil, épée, sabre — **Fencing** · Rowing · Road cycling · Tennis
+- [4] Name the sport. Pommel horse, rings, vault — **Artistic gymnastics** · Sport climbing · Polo · Golf
+- [4] Name the sport. Chicane, DRS, Grand Prix — **Formula One** · Figure skating · Basketball · Cricket
+- [4] Name the sport. Coxswain, oarlock, scull — **Rowing** · Water polo · Soccer · Rugby union
+- [4] Name the sport. Chalk, hold, boulder and a climbing wall — **Sport climbing** · Road cycling · Ice hockey · Curling
+- [5] Name the sport. Triple axel, Salchow, toe loop — **Figure skating** · Polo · Baseball · Badminton
+- [5] Name the sport. A goal in a pool, eggbeater kick, shot clock — **Water polo** · Basketball · Tennis · Volleyball
+- [5] Name the sport. Peloton, yellow jersey, breakaway — **Road cycling** · Soccer · Golf · Fencing
+- [5] Name the sport. Chukka, mallet, pony — **Polo** · Ice hockey · Cricket · Artistic gymnastics
+
+### 🎷 Band practice
+
+- [1] Which instrument has 88 keys in its standard modern acoustic form? — **Piano** · Snare drum · Cello · Bagpipes
+- [1] Which instrument has six strings in its standard acoustic form and a sound hole? — **Guitar** · Trombone · Saxophone · Oboe
+- [1] Which instrument has four strings, is held under the chin and is tuned G D A E? — **Violin** · Ukulele · Concert flute · Xylophone
+- [1] Which instrument uses two sticks on a drum with wires stretched under the bottom head? — **Snare drum** · Piano accordion · Clarinet · French horn
+- [2] Which instrument has a long slide that changes the pitch of a brass tube? — **Trombone** · Cello · Tabla · Harmonica
+- [2] Which instrument is a small Hawaiian relative of the guitar, often tuned G C E A? — **Ukulele** · Saxophone · Sitar · Theremin
+- [2] Which instrument has a keyboard on one side, buttons on the other and bellows between? — **Piano accordion** · Concert flute · Bagpipes · Kora
+- [2] Which instrument is a large bowed string instrument held between the knees on an endpin? — **Cello** · Clarinet · Oboe · Piano
+- [3] Which instrument was patented by Adolphe Sax? — **Saxophone** · Tabla · Xylophone · Guitar
+- [3] Which instrument is played by blowing across a hole while holding a silver tube sideways? — **Concert flute** · Sitar · French horn · Violin
+- [3] Which instrument has a single reed and a cylindrical bore, common in klezmer? — **Clarinet** · Bagpipes · Harmonica · Snare drum
+- [3] Which instrument is a pair of hand drums called dayan and bayan? — **Tabla** · Oboe · Theremin · Trombone
+- [4] Which instrument is a plucked Indian instrument with sympathetic strings and movable curved frets? — **Sitar** · Xylophone · Kora · Ukulele
+- [4] Which instrument uses air stored in a bag to keep drones playing? — **Bagpipes** · French horn · Piano · Piano accordion
+- [4] Which instrument sounds the tuning A for a typical symphony orchestra with its double reed? — **Oboe** · Harmonica · Guitar · Cello
+- [4] Which instrument has tuned wooden bars struck with mallets and shares its name with a word starting with X? — **Xylophone** · Theremin · Violin · Saxophone
+- [5] Which instrument is a brass instrument usually played with the right hand inside the bell? — **French horn** · Kora · Snare drum · Concert flute
+- [5] Which instrument is also known as a mouth organ? — **Harmonica** · Piano · Trombone · Clarinet
+- [5] Which instrument is played without touching it by moving hands near two antennas? — **Theremin** · Guitar · Ukulele · Tabla
+- [5] Which instrument is a West African 21-string bridge harp traditionally made with a gourd? — **Kora** · Violin · Piano accordion · Sitar
+
+### 💬 Say what?
+
+- [1] Which word fits both clues? A flying mammal and a hitter’s tool — **Bat** · Ring · Draw · Brand
+- [1] Which word fits both clues? A tree’s coat and a dog’s sound — **Bark** · Orange · Well · Page
+- [1] Which word fits both clues? Where a river meets land and where you deposit money — **Bank** · Mouse · Spade · Bass
+- [1] Which word fits both clues? A finger accessory and a phone sound — **Ring** · Port · Crane · Tone
+- [2] Which word fits both clues? A fruit and a colour named for it — **Orange** · Draw · Knight · Bolt
+- [2] Which word fits both clues? A tiny rodent and a computer accessory — **Mouse** · Well · Spring · List
+- [2] Which word fits both clues? A place to park boats and a computer connection point — **Port** · Spade · Brand · Stamp
+- [2] Which word fits both clues? A tie in a match and making a picture — **Draw** · Crane · Page · Bat
+- [3] Which word fits both clues? A water source and the opposite of sick — **Well** · Knight · Bass · Bark
+- [3] Which word fits both clues? A playing card suit and a tool for digging — **Spade** · Spring · Tone · Bank
+- [3] Which word fits both clues? A bird with a long neck and a construction machine — **Crane** · Brand · Bolt · Ring
+- [3] Which word fits both clues? A title of chivalry and a chess piece that moves in an L — **Knight** · Page · List · Orange
+- [4] Which word fits both clues? A season and a coiled piece of metal — **Spring** · Bass · Stamp · Mouse
+- [4] Which word fits both clues? A company’s identity and a mark made with a hot iron — **Brand** · Tone · Bat · Port
+- [4] Which word fits both clues? A thin sheet in a book and a royal attendant — **Page** · Bolt · Bark · Draw
+- [4] Which word fits both clues? A fish and the low part in a band — **Bass** · List · Bank · Well
+- [5] Which word fits both clues? A musical note quality and a way of speaking — **Tone** · Stamp · Ring · Spade
+- [5] Which word fits both clues? A fastener on a door and a flash of lightning — **Bolt** · Bat · Orange · Crane
+- [5] Which word fits both clues? A boat’s side-to-side lean and a collection of items written down — **List** · Bark · Mouse · Knight
+- [5] Which word fits both clues? Postage on a letter and something a collector puts in an album — **Stamp** · Bank · Port · Spring
+
+### 📲 Group chat decoder
+
+- [1] What’s the abbreviation for “Laughing out loud”? — **LOL** · BTW · FYI · LMK
+- [1] What’s the abbreviation for “Be right back”? — **BRB** · IMO · ASAP · AMA
+- [1] What’s the abbreviation for “Oh my gosh”? — **OMG** · IDK · TBH · WYSIWYG
+- [1] What’s the abbreviation for “By the way”? — **BTW** · TTYL · IRL · YMMV
+- [2] What’s the abbreviation for “In my opinion”? — **IMO** · FYI · IYKYK · AFAIK
+- [2] What’s the abbreviation for “I don’t know”? — **IDK** · ASAP · TLDR · IIRC
+- [2] What’s the abbreviation for “Talk to you later”? — **TTYL** · TBH · LMK · ICYMI
+- [2] What’s the abbreviation for “For your information”? — **FYI** · IRL · AMA · LOL
+- [3] What’s the abbreviation for “As soon as possible”? — **ASAP** · IYKYK · WYSIWYG · BRB
+- [3] What’s the abbreviation for “To be honest”? — **TBH** · TLDR · YMMV · OMG
+- [3] What’s the abbreviation for “In real life”? — **IRL** · LMK · AFAIK · BTW
+- [3] What’s the abbreviation for “If you know, you know”? — **IYKYK** · AMA · IIRC · IMO
+- [4] What’s the abbreviation for “Too long, didn’t read”? — **TLDR** · WYSIWYG · ICYMI · IDK
+- [4] What’s the abbreviation for “Let me know”? — **LMK** · YMMV · LOL · TTYL
+- [4] What’s the abbreviation for “Ask me anything”? — **AMA** · AFAIK · BRB · FYI
+- [4] What’s the abbreviation for “What you see is what you get”? — **WYSIWYG** · IIRC · OMG · ASAP
+- [5] What’s the abbreviation for “Your mileage may vary”? — **YMMV** · ICYMI · BTW · TBH
+- [5] What’s the abbreviation for “As far as I know”? — **AFAIK** · LOL · IMO · IRL
+- [5] What’s the abbreviation for “If I recall correctly”? — **IIRC** · BRB · IDK · IYKYK
+- [5] What’s the abbreviation for “In case you missed it”? — **ICYMI** · OMG · TTYL · TLDR
 
 ### 🎬 Movies & TV
 
@@ -2074,6 +2258,52 @@
 - [4] 🦋 💃 🌸 👩‍🏫 — **Premam** · Bangalore Days · Kumbalangi Nights · Hridayam
 
 ## Canadian
+
+### 🚇 GTA landmarks
+
+- [1] Where in the GTA? A glass floor over the city and the EdgeWalk — **CN Tower** · Casa Loma · Ripley’s Aquarium of Canada · Scarborough Bluffs
+- [1] Where in the GTA? The Raptors play home games here — **Scotiabank Arena** · Royal Ontario Museum · Square One · Budweiser Stage
+- [1] Where in the GTA? A retractable roof and Blue Jays home runs — **Rogers Centre** · Nathan Phillips Square · Canada’s Wonderland · Pacific Mall
+- [1] Where in the GTA? A castle on a hill with a tunnel to the stables — **Casa Loma** · Distillery District · Kensington Market · Chinguacousy Park
+- [2] Where in the GTA? A giant crystal juts out of this museum on Bloor — **Royal Ontario Museum** · Ripley’s Aquarium of Canada · St. Lawrence Market · Evergreen Brick Works
+- [2] Where in the GTA? A photo with the big TORONTO sign — **Nathan Phillips Square** · Square One · High Park · Centreville
+- [2] Where in the GTA? A pedestrian neighbourhood of Victorian whiskey warehouses — **Distillery District** · Canada’s Wonderland · Scarborough Bluffs · El Mocambo
+- [2] Where in the GTA? An underwater tunnel called Dangerous Lagoon — **Ripley’s Aquarium of Canada** · Kensington Market · Budweiser Stage · CN Tower
+- [3] Where in the GTA? The Mississauga mall across from Celebration Square — **Square One** · St. Lawrence Market · Pacific Mall · Scotiabank Arena
+- [3] Where in the GTA? Vaughan roller coasters Leviathan and Yukon Striker — **Canada’s Wonderland** · High Park · Chinguacousy Park · Rogers Centre
+- [3] Where in the GTA? A Chinatown neighbour famous for Pedestrian Sundays — **Kensington Market** · Scarborough Bluffs · Evergreen Brick Works · Casa Loma
+- [3] Where in the GTA? A Toronto market famous for its peameal bacon sandwiches — **St. Lawrence Market** · Budweiser Stage · Centreville · Royal Ontario Museum
+- [4] Where in the GTA? Cherry blossoms beside Grenadier Pond — **High Park** · Pacific Mall · El Mocambo · Nathan Phillips Square
+- [4] Where in the GTA? The Scarborough cliffs above Lake Ontario — **Scarborough Bluffs** · Chinguacousy Park · CN Tower · Distillery District
+- [4] Where in the GTA? The waterfront venue formerly called the Molson Amphitheatre — **Budweiser Stage** · Evergreen Brick Works · Scotiabank Arena · Ripley’s Aquarium of Canada
+- [4] Where in the GTA? A huge shopping centre at Kennedy and Steeles in Markham — **Pacific Mall** · Centreville · Rogers Centre · Square One
+- [5] Where in the GTA? Brampton’s park with gardens and a petting zoo near Bramalea City Centre — **Chinguacousy Park** · El Mocambo · Casa Loma · Canada’s Wonderland
+- [5] Where in the GTA? A former quarry with a Saturday farmers market in the Don Valley — **Evergreen Brick Works** · CN Tower · Royal Ontario Museum · Kensington Market
+- [5] Where in the GTA? The island amusement park with a vintage carousel — **Centreville** · Scotiabank Arena · Nathan Phillips Square · St. Lawrence Market
+- [5] Where in the GTA? A green neon palm tree outside a concert venue on Spadina — **El Mocambo** · Rogers Centre · Distillery District · High Park
+
+### 🍁 Growing up GTA
+
+- [1] Which reloadable card works on the TTC and GO? — **PRESTO** · Compass · Opus · Clipper
+- [1] What three-letter code is printed on Pearson luggage tags? — **YYZ** · YTZ · YVR · YUL
+- [1] What’s Toronto’s annual end-of-summer fair called for short? — **The Ex** · The Royal · The Big E · The Stampede
+- [1] What number comes after CP on Toronto’s 24-hour local news channel? — **24** · 12 · 42 · 21
+- [2] Which Toronto team made the 2019 NBA championship parade possible? — **Raptors** · Grizzlies · Argonauts · Blue Jays
+- [2] What green-and-white regional transit service has double-decker trains? — **GO Transit** · VIA Rail · UP Express · TTC
+- [2] Which annual Toronto film festival awards the People’s Choice Award? — **TIFF** · Hot Docs · VIFF · Sundance
+- [2] Which GTA highway is famous for electronic tolls? — **407** · 401 · 427 · 404
+- [3] What’s the nickname for the pedestrian tunnels under downtown Toronto? — **PATH** · LINK · TUBE · GRID
+- [3] Which Toronto radio station broadcasts on 99.9 FM? — **Virgin Radio** · CHUM FM · KISS 92.5 · Indie88
+- [3] Which giant mall sits by Highway 401 and Allen Road? — **Yorkdale** · Fairview Mall · Sherway Gardens · Vaughan Mills
+- [3] What do Torontonians call the long overnight art festival? — **Nuit Blanche** · Luminato · Doors Open · Winterlicious
+- [4] What was the Rogers Centre originally called? — **SkyDome** · Maple Leaf Stadium · Ontario Place · The Dome Centre
+- [4] What word does the V stand for in DVP? — **Valley** · Village · Vaughan · Victoria
+- [4] Which island airport uses the code YTZ? — **Billy Bishop** · Pearson · Buttonville · Downsview
+- [4] What’s the name of York Region’s rapid bus service with colourful route names? — **Viva** · MiWay · Brampton Transit · Durham Region Transit
+- [5] Which school is home to the Rams teams now called the Bold? — **Toronto Metropolitan University** · York University · Humber Polytechnic · University of Toronto
+- [5] Dufferin station on Line 2 sits under which east-west street? — **Bloor** · St. Clair · Queen · Dundas
+- [5] What was the former name of the Scotiabank Arena? — **Air Canada Centre** · Maple Leaf Gardens · Rogers Arena · Molson Centre
+- [5] Which GO line runs from Union through Pickering to Oshawa? — **Lakeshore East** · Milton · Lakeshore West · Barrie
 
 ### 🍁 Canada basics
 

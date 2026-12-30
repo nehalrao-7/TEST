@@ -2,7 +2,10 @@ const S = require('./state');
 const M = require('./minis');
 
 const presets = {
-  show: ['m2', 'spotlight', 'm1', 'g4', 'm3'],
+  show: ['m2','spotlight','m1','g4','m3','rewind'],
+  social: ['m2','pitch','spotlight','m3','rewind'],
+  family: ['m1','m2','m4','warp','rewind'],
+  gta: ['m2','g4','pitch','m3','rewind'],
   quick: ['m2', 'm3', 'm1'],
   classic: ['g1', 'g4', 'g3', 'g5', 'g2'],
 };
@@ -39,6 +42,8 @@ function spotlight(room, prompts) {
 }
 
 function commentary(q, result) {
+  if (q.explanation) return q.explanation;
+  if (q.pitch && result.answer >= 0) return 'Sold! ' + q.options[result.answer] + ' takes the deal.';
   if (q.kind === 'poll') {
     const [a,b] = result.counts;
     if (!a && !b) return 'The room has taken a vow of silence.';

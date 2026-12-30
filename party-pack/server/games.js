@@ -49,7 +49,7 @@ const quiz = {
     live.result = null;
     // Memory Flash: the row is shown from flashAt until the question opens.
     live.flashAt = q.flash ? showOpen(2200 / SPEED) : null;
-    live.opensAt = q.flash ? live.flashAt + q.flashMs / SPEED : showOpen(2800 / SPEED);
+    live.opensAt = q.flash ? live.flashAt + q.flashMs / SPEED : showOpen((q.pitch ? 15000 : 2800) / SPEED);
     live.deadline = live.opensAt + ((q.time || 20) * 1000) / SPEED;
     quiz.resume(live, game, ctx);
   },
@@ -121,7 +121,8 @@ const quiz = {
     const order = Object.entries(live.answers).sort((a, b) => a[1].at - b[1].at).map(([pid]) => pid);
     live.result = { answer, majority, double: mult > 1, counts, perPlayer, perTeam, paid, doubled, fastest, streaks: { ...live.streaks }, streakBonus,
       byChoice: q.options.map((_, i) => order.filter((pid) => live.answers[pid].choice === i)) };
-    if (poll || q.personal || !q.kind) live.result.commentary = require('./show').commentary(q, live.result);
+    if (poll) require('./encore').remember(S.state,q,live.result);
+    if (poll || q.personal || !q.kind || q.explanation) live.result.commentary = require('./show').commentary(q, live.result);
     live.result.encore = Boolean(q.personal || (poll && counts.every(Boolean) && counts[0] !== counts[1]));
     live.phase = 'reveal';
   },

@@ -12,6 +12,7 @@
   };
   const AVATARS = ['🦊', '🐼', '🐸', '🦄', '🐯', '🐙', '🦖', '🍕', '🌮', '🍩', '🌵', '🦁', '🐵', '👑', '🚀', '🎸', '🌙', '⭐'];
   const REACTS = ['🔥', '😂', '👏', '😱', '💃', '🎉'];
+  let submitting = null;
   let S = null, sock = null, momentKey = '', draft = null, shownScore = null, enterTimer = null;
   const ui = { avatar: store.get('dgn_avatar') || AVATARS[Math.floor(Math.random() * AVATARS.length)], name: store.get('dgn_name') || '', email: store.get('dgn_email') || '' };
 
@@ -27,6 +28,15 @@
   const at = (ms) => { if (ms > App.now()) setTimeout(render, ms - App.now() + 20); };
 
   // =================== HOME: create / join / rejoin ===================
+  const formats = [
+    ['show','The Live Show','12 min · Your clues, fast fingers and a final rewind','🎙️'],
+    ['quick','Quick Chaos','5 min · Three games with no typing','⚡'],
+    ['social','Friends Night','10 min · Pitch wild ideas and guess who said it','📣'],
+    ['gta','GTA Throwback','10 min · Toronto, snacks and internet nostalgia','🚇'],
+    ['family','All Ages','9 min · Pictures, memory and pop history','🎈'],
+    ['classic','The Marathon','22 min · Trivia, teams and dancing','🪩']
+  ];
+  let challenge = formats.find(([id])=>id === new URLSearchParams(location.search).get('show'));
   function home(mode = new URLSearchParams(location.search).get('room') ? 'join' : 'start') {
     dock.innerHTML = '';
     document.body.dataset.stage = 'home';
@@ -44,7 +54,7 @@
         <button class="btn big block" data-go="create">Create a room</button>
         <button class="btn ghost big block" data-go="join">Join a room</button>
         <button class="linkish" data-go="rejoin">Got disconnected? Rejoin</button></div>
-        <ul class="home-points"><li><b>11</b> games</li><li><b>2–40</b> players</li><li><b>0</b> downloads</li></ul>`;
+        <ul class="home-points"><li><b>14</b> games</li><li><b>2–40</b> players</li><li><b>0</b> downloads</li></ul><a class="linkish tv-home" href="/tv">Open the TV screen ↗</a>`;
     } else if (mode === 'create') {
       body = `<form class="card stack" id="f"><div><h3>Create a room</h3><p class="muted small">You’ll be the host — and you play too.</p></div>${who}
         <button class="btn big block" type="submit">Create</button></form>${back}`;
@@ -52,13 +62,13 @@
       body = `<form class="card stack" id="f"><h3>Join a room</h3><input id="room" class="code-input" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="ABCD" aria-label="Room code" value="${esc(room)}" />${who}
         <button class="btn big block" type="submit">Join</button></form>${back}`;
     } else {
-      body = `<form class="card stack" id="f"><div><h3>Rejoin</h3><p class="muted small">Use the 4-digit code you saw when you joined (it was emailed too).</p></div>
+      body = `<form class="card stack" id="f"><div><h3>Rejoin</h3><p class="muted small">Use the code you saved when joining with email. Without email, reopen your original browser tab.</p></div>
         <input id="room" class="code-input" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="ABCD" aria-label="Room code" value="${esc(room)}" />
         <input id="email" type="email" inputmode="email" placeholder="Your email" aria-label="Email" value="${esc(ui.email)}" />
         <input id="pin" inputmode="numeric" maxlength="4" placeholder="Rejoin code" aria-label="Rejoin code" />
         <button class="btn big block" type="submit">Rejoin</button></form>${back}`;
     }
-    app.innerHTML = `<div class="login m-enter ${mode === 'start' ? 'is-start' : ''}"><div class="hero">${mode === 'start' ? '<div class="live-tag">● ON AIR</div><h1 class="wordmark">PARTY<br><em>PACK</em></h1>' : '<h1>Party Pack</h1>'}${mode === 'start' ? '<p class="muted">Your people. Your game show.</p>' : ''}</div>${body}</div>`;
+    app.innerHTML = `<div class="login m-enter ${mode === 'start' ? 'is-start' : ''}"><div class="hero">${mode === 'start' ? '<div class="marquee" aria-hidden="true"><i></i><i></i><i></i></div><h1 class="wordmark">PARTY<br><em>PACK</em></h1>' : '<h1>Party Pack</h1>'}${mode === 'start' ? `<p class="muted">${challenge ? 'You’ve been challenged · ' + challenge[1] : 'Your people. Your game show.'}</p>` : ''}</div>${body}</div>`;
     app.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => home(b.dataset.go));
     app.querySelectorAll('[data-av]').forEach((b) => b.onclick = () => { ui.avatar = b.dataset.av; app.querySelectorAll('[data-av]').forEach((x) => x.classList.toggle('on', x === b)); });
     const f = app.querySelector('#f');
@@ -83,6 +93,10 @@
         const payload = { name: ui.name, email: ui.email, avatar: ui.avatar, origin: location.origin };
         if (mode === 'create') {
           const out = await App.post('/api/room/create', { ...payload, south: App.south() });
+          if (challenge) {
+            try { await App.post('/api/act', {room:out.code,token:out.token,action:{type:'preset',id:challenge[0]}}); }
+            catch { App.toast('Pick your show in the lobby.'); }
+          }
           showPin(out.code, out.token, out.pin, out.emailed);
         } else {
           const r = App.canonRoom(val('room'));
@@ -124,7 +138,11 @@
     if (drag) return; // a game is being dragged — redraw when it lands
     App.applyTheme(S);
     document.body.dataset.stage = S.flow.stage;
-    const [key, html, dockMode] = moment();
+    const [key, content, dockMode] = moment();
+    const f = S.flow;
+    const banner = f.stage === 'game' && S.live?.phase === 'intro' ?
+      `<div class="act-tag">${f.idx === f.order.length-1 ? 'Grand finale' : 'Act '+(f.idx+1)+' / '+f.order.length}</div>` : '';
+    const html = banner + content;
     header(key);
     const box = document.getElementById('moment');
     if (!box) return;
@@ -165,7 +183,15 @@
     if (f.stage === 'lobby') { draft = null; return lobby(); }
     if (f.stage === 'profile') return me().profiled ? ['profile-wait', center('✅', 'You’re all set', `${f.profiled.filter((id) => S.players.some((p) => p.id === id)).length} of ${S.players.length} done. The first game starts when everyone’s ready.`), 'watch'] : profile();
     if (f.stage === 'standings') return standings();
-    if (f.stage === 'awards' || f.stage === 'podium') return finale();
+    if (f.stage === 'awards') {
+      const index = S.tv.awardStep || 0;
+      const award = S.awards?.[index-1];
+      const winners = award?.winners.map(w=>esc(w.name)).join(' · ');
+      return ['award-'+index, award ? center(award.emoji,esc(award.title),esc(award.desc),
+        `<div class="laurels">${winners}</div><strong>${esc(award.value)}</strong>`) :
+        center('🏆','The awards','Get ready to cheer. The champion is up next.'), 'watch'];
+    }
+    if (f.stage === 'podium') return finale();
     const L = S.live;
     if (!L) return ['wait', center('🎉', 'Next game coming up…'), 'watch'];
     return ({ quiz: quizM, kbc: kbcM, jeopardy: jeoM, hookstep: hookM, reflex: reflexM }[L.type] || (() => ['?', center('🎲', L.title), 'watch']))(L);
@@ -212,18 +238,20 @@
         + themes.map((t) => `<button type="button" class="theme ${cur.id === t.id ? 'on' : ''}" data-theme="${t.id}">${swatch(t)}<span><b>${t.emoji} ${esc(t.name)}</b>${hot.has(t.id) ? '<small>In season now</small>' : ''}</span></button>`).join('');
       const curName = cur.id === 'auto' ? `Auto · ${autoName}` : (themes.find((t) => t.id === cur.id) || {}).name || '';
       const panel = (id, title, note, body) => `<details class="card host-sec" data-panel="${id}" ${openPanels[id] ? 'open' : ''}><summary><h3>${title}</h3><span class="muted small">${note}</span></summary><div class="stack sec-body">${body}</div></details>`;
-      hostPanel = `<div class="formats">${[
-        ['show', 'The Live Show', '≈ 12 min · Guess who said it, race the clock'],
-        ['quick', 'Quick Chaos', '≈ 5 min · Three games, no typing'],
-        ['classic', 'The Marathon', '≈ 22 min · Trivia, teams and dancing']
-      ].map(([id,name,desc]) => `<button class="format" data-format="${id}" aria-pressed="${f.preset === id}"><b>${name}</b><small>${desc}</small></button>`).join('')}</div>
+      const choice = formats.find(x=>x[0] === f.preset);
+      const lineup = chosen.map(id=>`<span>${byId[id].emoji} ${esc(byId[id].title)}</span>`).join('');
+      hostPanel = `<div class="show-picker">
+        <div class="eyebrow">Choose your show</div>
+        <div class="formats">${formats.map(([id,name,,icon])=>`<button class="format" data-format="${id}" aria-pressed="${f.preset===id}"><span>${icon}</span>${name}</button>`).join('')}</div>
+        <div class="show-note">${choice ? choice[2] : 'Custom · about '+mins+' min'}</div>
+        <div class="lineup">${lineup}</div></div>
         <div class="start-bar"><button class="btn big block" data-host="start" ${waiting.length || S.players.length < 2 ? 'disabled' : ''}>Start the party</button>
         <p class="muted small center">${S.players.length < 2 ? 'Waiting for at least one more player.' : waiting.length ? `Waiting on ${waiting.map((p) => esc(p.name)).join(', ')}` : 'Everyone’s ready!'}</p></div>
       ${panel('games', 'Customize games', f.preset === 'custom' ? `${chosen.length} · ≈ ${mins} min` : `${chosen.length} selected`, `<div class="stack"><div class="card-head"><h3>Games</h3><span class="muted small">${chosen.length} picked · about ${mins} min</span></div><div class="game-list">${rows}</div><p class="muted small">Hold and drag to reorder. Tap a number to drop a game.</p>${more}</div>`)}
         ${panel('theme', 'Theme', esc(curName), `<div class="themes">${themeChips}</div>`)}
         ${panel('packs', 'Question packs', `${on.size} on`, `<p class="muted small">Questions only come from packs that are on. Players pick their favourites, and the most-picked packs come up most.</p>${packs}`)}
-        ${panel('prompts', 'Personal questions', `${live} on`, `<p class="muted small">The Live Show uses the first three active text prompts. Custom games can use votes too. Edit the wording, switch them on or off (up to ${H.maxPrompts}), or write your own.</p>
-          ${prompts}<div class="prompt-add"><input id="newPrompt" maxlength="90" placeholder="e.g. Your most-used emoji" /><div class="row"><button class="btn small" data-padd="text">+ Question</button><button class="btn small ghost" data-padd="vote">+ Group vote</button></div></div>`)}
+        ${panel('prompts', 'Personal questions', `${live} on`, `<p class="muted small">The Live Show and Friends Night use three active text clues, with custom ones first. Custom games can use votes too. Edit the wording, switch them on or off (up to ${H.maxPrompts}), or write your own.</p>
+          ${H.canShuffle ? '<button class="btn ghost" data-shuffle>Shuffle the three clues</button>' : ''}${prompts}<div class="prompt-add"><input id="newPrompt" maxlength="90" placeholder="e.g. Your most-used emoji" /><div class="row"><button class="btn small" data-padd="text">+ Question</button><button class="btn small ghost" data-padd="vote">+ Group vote</button></div></div>`)}
         <div class="row bots"><button class="btn small ghost" data-host="addBots">🤖 Add practice bots</button><button class="btn small quiet" data-host="removeBots">Remove bots</button></div>`;
     }
     const html = `<div class="stack">
@@ -231,11 +259,11 @@
         <div class="room-info"><div class="eyebrow">Room code</div><div class="room-big">${esc(S.code)}</div>
         <div class="row"><button class="btn small ghost" data-share>Share</button><button class="btn small ghost" data-tv>📺 TV</button></div></div></div>
       ${isHost() ? '' : `<button class="btn ${iAmReady ? 'ghost' : ''} big block" data-ready="${iAmReady ? 'off' : 'on'}">${iAmReady ? '✓ Ready — tap to undo' : 'I’m ready'}</button>`}
-      <div class="card"><div class="card-head"><h3>Players</h3><span class="muted small">${S.players.length} in</span></div>${players}</div>
+      <div class="card"><div class="card-head"><h3>Players</h3><span class="muted small">${S.players.length} in</span></div><div class="roster">${players}</div></div>
       ${hostPanel}
       ${isHost() ? '' : `<p class="muted center small">${esc(S.players.find((p) => p.id === f.hostId)?.name || 'The host')} starts the party when everyone’s ready.</p>`}
     </div>`;
-    return ['lobby', html, 'watch'];
+    return ['lobby', html, isHost() ? 'none' : 'watch'];
   }
 
   // =================== PROFILE ===================
@@ -244,14 +272,14 @@
     if (!draft) draft = { age: '', interests: [], genres: [], answers: {} };
     const chips = (list, sel, attr) => list.map((x) => { const id = x.id || x; const lbl = x.label ? `${x.emoji} ${x.label}` : x; return `<button type="button" class="pick ${sel.includes(id) ? 'on' : ''}" data-${attr}="${esc(id)}">${esc(lbl)}</button>`; }).join('');
     const others = S.players.filter((p) => p.id !== me().id);
-    const brief = S.flow.preset === 'show';
+    const brief = ['show','social'].includes(S.flow.preset);
     const prompts = brief ? P.prompts.filter(q => q.type === 'text').slice(0,3) : P.prompts;
     const fun = prompts.map((q) => q.type === 'vote' || q.type === 'pick'
       ? `<label class="field">${esc(q.text)}</label><div class="picks">${others.map((p) => `<button type="button" class="pick ${draft.answers[q.id] === p.id ? 'on' : ''}" data-ans="${q.id}" data-val="${p.id}">${esc(p.avatar)} ${esc(p.name)}</button>`).join('')}</div>`
       : `<label class="field" for="q_${q.id}">${esc(q.text)}</label><input id="q_${q.id}" data-text="${q.id}" maxlength="60" placeholder="${esc(q.ph || '')}" value="${esc(draft.answers[q.id] || '')}" />`).join('');
     if (brief) return ['profile', `<div class="stack profile"><div class="eyebrow">BACKSTAGE · <span data-count="${S.flow.until}"></span>s</div>
       <h2>Give the room a clue</h2><p>Write one or more. Your answer and name may appear on every screen. Leave anything blank.</p>
-      ${fun}<details data-panel="topics" ${openPanels.topics ? 'open' : ''}><summary>Pick quiz topics · optional</summary><div class="picks">${chips(P.topics, draft.interests, 'topic')}</div></details>
+      ${fun}${S.flow.preset === 'social' ? '' : `<details data-panel="topics" ${openPanels.topics ? 'open' : ''}><summary>Pick quiz topics · optional</summary><div class="picks">${chips(P.topics, draft.interests, 'topic')}</div></details>`}
       <button class="btn block big" data-profile-done>Done</button><button class="linkish" data-pass>Skip without sharing</button></div>`, 'none'];
     const html = `<div class="stack profile"><div><h2>Quick profile</h2><p class="muted">All optional. Answers may be shown with your name.</p></div>
       <div class="card stack"><label class="field">Your age</label><div class="picks">${chips(P.ageBands, [draft.age], 'age')}</div>
@@ -269,7 +297,7 @@
   function qCard(q, extra = '') {
     return `<div class="q-card">${q.clue ? `<div class="clue-big">${esc(q.clue)}</div>` : ''}${q.clue && /^guess the movie!?$/i.test(q.q) ? '' : `<div class="q-text">${esc(q.q)}</div>`}${extra}</div>`;
   }
-  const locked = '<p class="locked">🔒 Locked in</p>';
+  const locked = () => `<p class="locked">🔒 Locked in · ${S.live.answered} / ${S.players.length} answered</p>`;
   // Spot It: a grid of look-alikes; the cells are the answer buttons.
   function spotGrid(q, mine, answer) {
     return `<div class="spot-grid" style="--cols:${q.cols}">${q.options.map((o, i) => `<button class="cell ${mine === i ? 'chosen' : ''} ${answer === i ? 'hit' : ''}" style="--i:${i}" data-answer="${i}" ${mine != null || answer != null ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>`;
@@ -285,6 +313,9 @@
     return `<div class="poll-bars">${q.options.map((o, i) => { const pct = Math.round((100 * r.counts[i]) / total); return `<div class="poll-bar o${i} ${r.majority.includes(i) ? 'win' : ''}"><i style="--w:${pct}%"></i><span>${esc(o)}${mine === i ? ' · you' : ''}</span><b>${pct}%</b></div>`; }).join('')}</div>`;
   }
   const QUIZ_INTRO = {
+    warp: 'Which happened first? Tap the earlier event. We’ll reveal both years.',
+    pitch: 'Take a side. You have 15 seconds to sell it out loud. Vote when the timer ends.',
+    rewind: 'Remember what this room voted for. Pick the winning answer or a tie.',
     spot: 'One of these is not like the others. Tap it first.',
     spotlight: 'Someone here wrote each answer. Tap their name. Then hear the story!',
     poll: 'There are no right answers. Pick what you think most people will pick.',
@@ -303,17 +334,20 @@
     const open = L.phase === 'question' && !waiting;
     const head = `<div class="q-head"><span>${L.qIndex + 1} <small>of ${L.total}</small>${L.doubleDiya ? ' <em class="chip accent">×2</em>' : ''}</span>${open ? `<b data-count="${L.deadline}"></b>` : ''}</div>${open ? timer(L.opensAt, L.deadline) : '<div class="timer idle"></div>'}`;
     if (L.phase === 'question') {
+      if (waiting && L.gen === 'pitch') return [`pitch-${L.qIndex}`,
+        `<div class="pitch-label">Make your case · <b data-count="${L.opensAt}"></b>s</div>`+qCard(q)+
+        `<div class="duel">${q.options.map(x=>`<strong>${esc(x)}</strong>`).join('<i>VS</i>')}</div><p class="locked">Pitch out loud. Voting opens after the countdown.</p>`, 'watch'];
       if (waiting && q.kind === 'flash') {
         at(L.flashAt);
         if (now < L.flashAt || !q.flash) return [`q-get-${L.qIndex}`, head + center('👀', 'Memorise the row', 'It only stays for a few seconds.'), 'none'];
         return [`q-flash-${L.qIndex}`, `<div class="q-head"><span>Memorise!</span><b data-count="${L.opensAt}"></b></div>${timer(L.flashAt, L.opensAt)}${flashRow(L, q)}`, 'none'];
       }
       if (waiting) return [`q-get-${L.qIndex}`, head + (q.kind === 'spot' ? '' : qCard(L.gen === 'math' ? { q: q.q } : q)) + `<div class="countdown-big" data-count="${L.opensAt}"></div>`, 'none'];
-      if (q.kind === 'spot') return [`q-${L.qIndex}`, head + `<p class="q-lead">${esc(q.q)}</p>` + spotGrid(q, m.choice, null) + (m.choice != null ? locked : ''), 'none'];
-      if (q.kind === 'poll') return [`q-${L.qIndex}`, head + qCard(q) + pads(q.options, m.choice, null, false, 'two') + (m.choice != null ? locked : '<p class="locked">What will most people pick?</p>'), 'none'];
+      if (q.kind === 'spot') return [`q-${L.qIndex}`, head + `<p class="q-lead">${esc(q.q)}</p>` + spotGrid(q, m.choice, null) + (m.choice != null ? locked() : ''), 'none'];
+      if (q.kind === 'poll') return [`q-${L.qIndex}`, head + qCard(q) + pads(q.options, m.choice, null, false, 'two') + (m.choice != null ? locked() : L.gen === 'pitch' ? '<p class="locked">Vote now! Back the winning pitch.</p>' : '<p class="locked">What will most people pick?</p>'), 'none'];
       const hintPu = !q.kind && q.options.length >= 4 && me().powerups.find((p) => p.type === 'hint' && !p.used);
       const hintBtn = hintPu && m.choice == null && !m.hint ? `<button class="hint-pill" data-pu="${hintPu.id}">✂️ 50/50 — remove 2</button>` : '';
-      return [`q-${L.qIndex}`, head + qCard(q) + pads(q.options, m.choice, m.hint, false, q.kind === 'flash' ? 'emoji' : '') + (m.choice != null ? locked : hintBtn), 'none'];
+      return [`q-${L.qIndex}`, head + qCard(q) + pads(q.options, m.choice, m.hint, false, q.kind === 'flash' ? 'emoji' : '') + (m.choice != null ? locked() : hintBtn), 'none'];
     }
     const r = L.result || { counts: [], majority: [] };
     const right = m.right;
@@ -367,7 +401,7 @@
     const head = `<div class="q-head"><span>${L.qIndex + 1} <small>of ${L.total}</small> <em class="chip accent">${fmt(L.points)} for first</em></span>${L.phase === 'question' && !waiting ? `<b data-count="${L.deadline}"></b>` : ''}</div>${L.phase === 'question' && !waiting ? timer(L.opensAt, L.deadline) : '<div class="timer idle"></div>'}`;
     if (L.phase === 'question') {
       if (waiting) return [`k-get-${L.qIndex}`, head + qCard(q) + `<div class="countdown-big" data-count="${L.opensAt}"></div>`, 'none'];
-      return [`k-${L.qIndex}`, head + qCard(q) + pads(q.options, m.choice) + (m.choice != null ? locked : ''), 'none'];
+      return [`k-${L.qIndex}`, head + qCard(q) + pads(q.options, m.choice) + (m.choice != null ? locked() : ''), 'none'];
     }
     const r = L.result || {};
     const right = m.choice === r.answer;
@@ -391,7 +425,7 @@
     const head = `<div class="q-head"><span>${esc(c.category)} <em class="chip accent">${c.value}</em></span>${L.phase === 'clue' && !waiting ? `<b data-count="${L.deadline}"></b>` : ''}</div>${L.phase === 'clue' && !waiting ? timer(L.opensAt, L.deadline) : '<div class="timer idle"></div>'}`;
     if (L.phase === 'clue') {
       if (waiting) return [`j-get-${L.cur.c}-${L.cur.i}`, head + qCard(c), 'none'];
-      return [`j-${L.cur.c}-${L.cur.i}`, head + qCard(c) + pads(c.options, m.choice) + (m.choice != null ? locked : ''), 'none'];
+      return [`j-${L.cur.c}-${L.cur.i}`, head + qCard(c) + pads(c.options, m.choice) + (m.choice != null ? locked() : ''), 'none'];
     }
     const right = m.choice === c.answer;
     return [`j-r-${L.cur.c}-${L.cur.i}`, head + qCard(c, `<div class="answer-line">${shape(c.answer)} ${esc(c.a)}</div>`) + `<div class="verdict ${right ? 'good' : 'bad'}">${m.choice == null ? '😴 No answer' : right ? `✅ +${c.value}` : '❌ Not this time'}</div>`, 'watch'];
@@ -460,7 +494,8 @@
     line('#' + player.rank + ' of ' + S.players.length,805,120,'#ffe47c');
     line(fmt(player.score) + ' points',925,72);
     line(award ? award.title : 'Game night finisher',1100,64,'#ff94dc');
-    line('Can you beat my score?',1240,48);
+    line('Can your group beat mine?',1215,48);
+    line(location.host+'/play',1300,34,'#ffe47c');
     canvas.toBlob(async blob => {
       const file = new File([blob], 'party-pack.png', { type: 'image/png' });
       if (navigator.canShare?.({files:[file]})) {
@@ -477,11 +512,13 @@
     const awards = (S.awards || []).filter((a) => a.winners.some((w) => w.id === me().id));
     const top3 = S.players.slice(0, 3);
     return [`final-${S.flow.stage}`, `<div class="stack"><h2 class="center">Final standings</h2>
-      <div class="podium-mini">${top3.map((p, i) => `<div class="pod p${i + 1}"><i>${['🥇', '🥈', '🥉'][i]}</i>${av(p)}<b>${esc(p.name)}</b><span>${fmt(p.score)}</span></div>`).join('')}</div>
+      <div class="podium-mini">${top3.map((p, i) => `<div class="pod p${i + 1}"><i>${['🥇', '🥈', '🥉'][p.rank-1]}</i>${av(p)}<b>${esc(p.name)}</b><span>${fmt(p.score)}</span></div>`).join('')}</div>
       <div class="card center">You finished <b>#${me().rank}</b> of ${S.players.length} with <b>${fmt(me().score)}</b> points</div>
       ${awards.length ? `<div class="card"><h3>Your awards</h3>${awards.map((a) => `<div class="kv"><span>${a.emoji} ${esc(a.title)}</span><span class="muted small">${esc(a.value)}</span></div>`).join('')}</div>` : ''}
+      ${S.highlight ? `<div class="card stack"><div class="eyebrow">${esc(S.highlight.title)}</div>${S.highlight.options.map(x=>`<div class="kv"><span>${esc(x.name)}</span><strong>${x.votes}</strong></div>`).join('')}</div>` : ''}
       ${board(S.players.slice(0, 10))}
       <button class="btn big block" data-result>Share my result</button>
+      <button class="btn ghost block" data-challenge>Challenge another group ↗</button>
       ${isHost() ? '<button class="btn block ghost" data-host="rematch">Play again with this room</button>' : '<p class="center muted">Stay here for a rematch.</p>'}
       <button class="btn ghost block" data-leave>Leave room</button></div>`, 'watch'];
   }
@@ -512,12 +549,18 @@
   }
   function tvLink() {
     const url = `${location.origin}/tv?room=${S.code}#tv=${encodeURIComponent(S.tvSecret)}`;
-    modal.innerHTML = `<div class="modal"><div class="sheet center"><h3>📺 Watch on a TV</h3><p class="muted small">Open this link on a TV, laptop or tablet browser. It mirrors the game with big visuals and music.</p>
+    modal.innerHTML = `<div class="modal"><div class="sheet center"><h3>📺 Watch on a TV</h3><p class="muted small">Visit <b>${esc(location.host)}/tv</b> on the big screen. Enter room <b>${esc(S.code)}</b> and this private TV key.</p>
+      <div class="tv-key">${esc(S.tvSecret.match(/.{1,4}/g).join(' '))}</div>
+      <a class="btn block" target="_blank" rel="noopener" href="${esc(url)}">Open TV in a new tab ↗</a><p class="muted small">Or scan this on the display device.</p>
       <img class="qr" src="/api/qr.svg?u=${encodeURIComponent(url)}" alt="QR code for the TV link" />
       <input readonly value="${esc(url)}" /><div class="row" style="gap:8px;justify-content:center"><button class="btn small" data-copy="${esc(url)}">Copy link</button><button class="btn ghost small" data-close>Close</button></div></div></div>`;
   }
 
   function onMoment(key) {
+    if (key.startsWith('award-')) {
+      App.sfx('drumroll');
+      if (S.awards?.[S.tv.awardStep-1]?.winners.some(w=>w.id===me().id)) setTimeout(()=>App.confetti(1),900);
+    }
     if (key.endsWith('intro')) App.sfx('showtime');
     if (key.startsWith('q-r-')) App.sfx('drumroll');
     if (/^q-\d|^k-\d|^j-\d/.test(key)) { App.sfx && App.sfx('tick'); App.vibrate(30); }
@@ -600,10 +643,34 @@
       else { App.enableSound(); App.sfx('fanfare'); }
       header(); return;
     }
+    if (el('[data-challenge]')) {
+      const format = formats.find(x=>x[0]===S.flow.preset) || ['show','a custom show'];
+      const url = location.origin+'/play?show='+format[0];
+      if (navigator.share) navigator.share({text:'We played '+format[1]+' on Party Pack. Your group is up next!',url}).catch(()=>{});
+      else copyLink(url);
+      return;
+    }
     if (el('[data-result]')) { shareResult(); return; }
     if ((b = el('[data-format]'))) { send({type:'preset',id:b.dataset.format}); return; }
     if ((b = el('[data-theme]'))) { send({ type: 'setTheme', theme: b.dataset.theme }); return; }
-    if ((b = el('[data-answer]'))) { b.classList.add('chosen'); App.vibrate(25); game({ type: 'answer', choice: Number(b.dataset.answer) }); return; }
+    if (el('[data-shuffle]')) { send({type:'prompt',op:'shuffle'}); return; }
+    if ((b = el('[data-answer]'))) {
+      const turn = S.live?.opensAt;
+      if (submitting != null && submitting === turn) return;
+      submitting = turn;
+      b.classList.add('chosen');
+      app.querySelectorAll('[data-answer]').forEach(btn => { btn.disabled = true; });
+      App.vibrate(25);
+      sock.emit('player',{type:'game', action:{type:'answer',choice:Number(b.dataset.answer)}},r=>{
+        if (submitting === turn) submitting = null;
+        if (r?.error && S?.live?.opensAt === turn && !S.live.mine?.answered) {
+          App.toast(r.error,true);
+          momentKey = '';
+          render();
+        }
+      });
+      return;
+    }
     if ((b = el('[data-pick]'))) { const [c, i] = b.dataset.pick.split('-'); game({ type: 'pick', c: Number(c), i: Number(i) }); return; }
     if (el('[data-dance]')) { game({ type: 'dance' }, () => App.confetti(0.6)); return; }
     if ((b = el('[data-vote]'))) { game({ type: 'vote', stars: Number(b.dataset.vote) }, () => App.sfx && App.sfx('pop')); return; }
@@ -667,7 +734,7 @@
       return;
     }
     if ((b = el('[data-copy]'))) { copyLink(b.dataset.copy); return; }
-    if (el('[data-leave]')) { store.del('dgn_token'); store.del('dgn_token_room'); if (sock) sock.disconnect(); S = null; document.body.style.removeProperty('--game'); history.replaceState(null, '', '/play'); home('start'); }
+    if (el('[data-leave]')) { challenge = null; store.del('dgn_token'); store.del('dgn_token_room'); if (sock) sock.disconnect(); S = null; document.body.style.removeProperty('--game'); history.replaceState(null, '', '/play'); home('start'); }
   });
   // Typing in the profile keeps the draft without re-rendering.
   document.addEventListener('input', (e) => { const t = e.target; if (t.dataset && t.dataset.text && draft) draft.answers[t.dataset.text] = t.value; });

@@ -46,7 +46,7 @@ test('guest room, passed profiles, pause, rematch and Quick Chaos', async t => {
   assert.ok(!first.flow.order.includes('spotlight'));
   assert.ok((await act(host,'pause')).flow.paused);
   await act(host,'resume');
-  for(let i=0;i<4;i++) {
+  for(let i=0;i<first.flow.order.length;i++) {
     await act(host,'skip');
     await act(host,'skip');
   }
@@ -74,4 +74,63 @@ test('storage outage fails readiness and hides database identifiers', async () =
   assert.ok(!result.json.error.includes('private-login'));
   store.checkReady = async () => {};
   assert.equal((await handle(store,'GET','healthz')).text,'ok');
+});
+
+const Encore = require('../server/encore');
+const Bank = require('../server/bank');
+const Director = require('../server/director');
+
+test('each preset points to distinct, playable games', () => {
+  const games = new Set(Director.CATALOG.map(g=>g.id));
+  assert.equal(games.size,14);
+  for (const order of Object.values(Show.presets)) {
+    assert.equal(new Set(order).size,order.length);
+    assert.ok(order.every(id=>games.has(id)));
+    if (order.includes('rewind')) assert.ok(order.indexOf('m2') < order.indexOf('rewind'));
+  }
+});
+
+test('80 packs, distinct added questions and four complete choices each', () => {
+  const added = require('../server/packs/afterhours');
+  assert.equal(Object.keys(Bank.BY_ID).length,80);
+  assert.equal(Bank.PACK_LIST.reduce((n,p)=>n+p.count,0),2357);
+  assert.equal(new Set(added.flatMap(p=>p.questions.map(q=>q.q))).size,200);
+  for (const p of added) for (const q of p.questions) {
+    assert.ok([q.right,...q.wrong].every(x=>x && x.trim()));
+    assert.equal(new Set([q.right,...q.wrong]).size,4);
+  }
+});
+
+test('replay deck exhausts all event pairs and pitch topics before repeating',()=>{
+  const room = {};
+  const questions = Encore.warp(room,Encore.pairs.length);
+  assert.equal(new Set(questions.map(x=>[...x.options].sort().join('/'))).size,631);
+  for (const q of questions) {
+    const [a,b] = q.explanation.match(/\d{4}/g).map(Number);
+    assert.ok(a < b && b-a <= 18);
+    assert.ok(q.options[q.answer]);
+  }
+  const topics = Array.from({length:8},()=>Encore.pitch(room)).flat();
+  assert.equal(new Set(topics.map(q=>q.q)).size,24);
+});
+
+test('rewind uses the actual winning option, captures ties and ignores empty polls',()=>{
+  const room = {};
+  const q = {kind:'poll',q:'Which?',options:['Left','Right']};
+  Encore.remember(room,q,{answer:-1,counts:[0,0]});
+  assert.equal(Encore.highlight(room),null);
+  Encore.remember(room,q,{answer:1,counts:[2,3]});
+  Encore.remember(room,q,{answer:-1,counts:[2,2]});
+  assert.deepEqual(room.rewind.map(x=>x.options[x.answer]),['Right','Tie']);
+  assert.deepEqual(Encore.highlight(room).options.map(o=>o.votes),[2,2]);
+});
+
+test('personal clue rotation is fresh for five games',()=>{
+  const room = {questionnaire: ['karaoke','everyday','dreamJob'].map(id=>({id}))};
+  const prompts = new Set();
+  for (let i=0;i<5;i++) {
+    Encore.shuffleClues(room);
+    room.questionnaire.forEach(q=>prompts.add(q.text));
+  }
+  assert.equal(prompts.size,15);
 });

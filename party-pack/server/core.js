@@ -18,6 +18,7 @@ const { phoneHash } = require('./privacy');
 const { mailEnabled, sendRejoinCode } = require('./mail');
 const M = require('./minis');
 const Show = require('./show');
+const Encore = require('./encore');
 const T = require('./themes');
 const H = require('./history');
 
@@ -215,10 +216,17 @@ function startGame(gid) {
     }
     content = { questions };
   }
-  else if (entry.gen === 'poll') content = { questions: Show.polls(s, s.flow.preset === 'quick' ? 3 : s.flow.preset === 'show' ? 5 : 7) };
+  else if (gid === 'warp') content = {questions:Encore.warp(s)};
+  else if (gid === 'pitch') content = {questions:Encore.pitch(s)};
+  else if (gid === 'rewind') {
+    const questions = S.shuffle(s.rewind || []).slice(0,3);
+    if (!questions.length) Object.assign(game,{gen:'warp',title:'Time Warp',emoji:'⏳'});
+    content = {questions:questions.length ? questions : Encore.warp(s,3)};
+  }
+  else if (entry.gen === 'poll') content = { questions: Show.polls(s, s.flow.preset === 'quick' ? 3 : ['show','social','family','gta'].includes(s.flow.preset) ? 4 : 7) };
   else if (entry.gen) content = M.generate(entry.gen, levelFor(s, gid));
   else {
-    content = B.buildContent(game.bank, players, { enabled: enabledPacks(s), difficulty: levelFor(s, gid), hist: s.qHist || {}, sizes: s.flow.preset === 'show' ? { quiz: 7 } : {} });
+    content = B.buildContent(game.bank, players, { enabled: enabledPacks(s), difficulty: levelFor(s, gid), hist: s.qHist || {}, sizes: ['show','gta'].includes(s.flow.preset) ? { quiz: 7 } : {} });
     const ids = B.questionIds(content);
     const hashes = players.filter((p) => !p.bot && p.emailHash).map((p) => p.emailHash);
     s.qHist = s.qHist || {};
@@ -419,6 +427,8 @@ function playerAction(p, a) {
       const fresh = freshRoom(s.code);
       for (const key of ['games','ledger','rankSnapshots','stats','personalUsed','pending','teams','tv','feed']) s[key] = fresh[key];
       if (f.originalOrder) { f.order = f.originalOrder; delete f.originalOrder; }
+      if (!s.keepClues && ['show','social'].includes(f.preset)) Encore.shuffleClues(s);
+      delete s.rewind;
       delete s.awardsFrozen;
       delete s.recorded;
       s.createdAt = Date.now();
@@ -432,6 +442,13 @@ function playerAction(p, a) {
     case 'preset': {
       hostOnly();
       if (f.stage !== 'lobby' || !Object.hasOwn(Show.presets, a.id)) return;
+      if (a.id === 'gta' && f.preset !== 'gta') {
+        f.previousPacks = [...enabledPacks(s)];
+        s.settings.packs = ['six','gtaLife','webthrowback','canada-slang','canada-food','canada-pop','hockey'];
+      } else if (a.id !== 'gta' && f.previousPacks) {
+        s.settings.packs = f.previousPacks;
+        delete f.previousPacks;
+      }
       f.preset = a.id;
       f.order = [...Show.presets[a.id]];
       return;
@@ -442,6 +459,7 @@ function playerAction(p, a) {
       const ids = (Array.isArray(a.order) ? a.order : []).filter((id) => D.CATALOG.some((g) => g.id === id));
       if (!ids.length) throw new Error('Pick at least one game.');
       f.order = [...new Set(ids)];
+      delete f.previousPacks;
       f.preset = 'custom';
       return;
     }
@@ -470,6 +488,13 @@ function playerAction(p, a) {
     case 'prompt': {
       hostOnly();
       if (!['lobby', 'profile'].includes(f.stage)) throw new Error('Questions are locked once the games begin.');
+      if (a.op === 'shuffle') {
+        if (f.stage !== 'lobby') throw new Error('The show has already started.');
+        if (s.keepClues) throw new Error('Your custom prompts are preserved.');
+        Encore.shuffleClues(s);
+        return;
+      }
+      s.keepClues = true;
       const text = String(a.text || '').replace(/\s+/g, ' ').trim().slice(0, 90);
       if (a.op === 'add') {
         if (!text) throw new Error('Type a question first.');
@@ -510,9 +535,9 @@ function playerAction(p, a) {
       if (people.length < 2) throw new Error('You need at least 2 players.');
       const waiting = people.filter((x) => !x.bot && x.id !== p.id && !f.ready[x.id]);
       if (waiting.length) throw new Error(`Waiting on ${waiting.map((x) => x.name).join(', ')} to tap Ready.`);
-      if (!f.order.some(id => gameById(id).bank || id === 'spotlight')) { D.nextGame(s, ctx()); return; }
+      if (f.preset === 'gta' || !f.order.some(id => gameById(id).bank || id === 'spotlight')) { D.nextGame(s, ctx()); return; }
       f.stage = 'profile';
-      f.until = Date.now() + (f.preset === 'show' ? 45000 : D.PROFILE_MS);
+      f.until = Date.now() + (['show','social'].includes(f.preset) ? 45000 : D.PROFILE_MS);
       s.tv.view = 'lobby';
       return;
     }
@@ -567,7 +592,7 @@ function baseFor() {
   const s = st();
   const deadlines = [engineDeadline(s), D.nextDeadline(s)].filter(Boolean);
   const theme = { id: T.valid(s.settings.theme) ? s.settings.theme : 'auto', pack: T.resolve(s.settings) };
-  return { ...S.basePublic(ONLINE), eventName: s.settings.eventName, theme, nextDeadline: deadlines.length ? Math.min(...deadlines) : null, flow: flowView(), media: currentMedia() };
+  return { ...S.basePublic(ONLINE), highlight: s.flow.stage === 'podium' ? Encore.highlight(s) : null, eventName: s.settings.eventName, theme, nextDeadline: deadlines.length ? Math.min(...deadlines) : null, flow: flowView(), media: currentMedia() };
 }
 
 function viewFor(role, tok, tvSecret) {
@@ -578,11 +603,11 @@ function viewFor(role, tok, tvSecret) {
     const r = S.ranking();
     const me = r.find((x) => x.id === p.id);
     const sc = S.scores();
-    const prompts = s.questionnaire.filter(promptOn).map(({ id, text, ph, type, options }) => ({ id, text, ph, type: type || 'text', options }));
+    const prompts = s.questionnaire.filter(promptOn).sort((a,b)=>Number(!!b.custom)-Number(!!a.custom)).map(({ id, text, ph, type, options }) => ({ id, text, ph, type: type || 'text', options }));
     const hostSetup = isHost(p) ? {
       allPacks: B.PACK_LIST, groups: B.GROUPS, levels: Object.entries(B.DIFFICULTIES).map(([id, d]) => ({ id, label: d.label })),
       prompts: s.questionnaire.filter((q) => ['text', 'vote'].includes(q.type || 'text')).map((q) => ({ id: q.id, text: q.text, type: q.type || 'text', on: promptOn(q), custom: Boolean(q.custom) })),
-      maxPrompts: MAX_PROMPTS,
+      canShuffle: !s.keepClues, maxPrompts: MAX_PROMPTS,
       themes: T.PACKS, auto: T.autoPack(new Date(), Boolean(s.settings.south)), inSeason: T.inSeason(),
     } : undefined;
     const on = new Set(enabledPacks(s));
