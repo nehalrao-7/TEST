@@ -37,6 +37,14 @@ test('guest room, passed profiles, pause, rematch and Quick Chaos', async t => {
   const {token:guest} = await post('join',{room,name:'Guest'});
   const act = async (token,type,data={}) => (await post('act',{room,token,action:{type,...data}})).view;
   const view = () => post('view',{role:'player',room,token:host});
+  const initial = (await view()).flow.packs;
+  const mix = await act(host,'preset',{id:'culture'});
+  assert.equal(mix.flow.packs.length,10);
+  assert.ok(mix.flow.packs.every(id=>Bank.BY_ID[id].group==='culture'));
+  const gta = await act(host,'preset',{id:'gta'});
+  assert.ok(gta.flow.packs.includes('homeCrowd'));
+  assert.ok(gta.flow.packs.every(id=>Bank.BY_ID[id]));
+  assert.deepEqual((await act(host,'preset',{id:'show'})).flow.packs,initial);
   await act(guest,'ready');
   assert.equal((await act(host,'start')).flow.stage,'profile');
   await act(host,'profile');
@@ -90,10 +98,10 @@ test('each preset points to distinct, playable games', () => {
   }
 });
 
-test('80 packs, distinct added questions and four complete choices each', () => {
+test('90 packs, distinct added questions and four complete choices each', () => {
   const added = require('../server/packs/afterhours');
-  assert.equal(Object.keys(Bank.BY_ID).length,80);
-  assert.equal(Bank.PACK_LIST.reduce((n,p)=>n+p.count,0),2357);
+  assert.equal(Object.keys(Bank.BY_ID).length,90);
+  assert.equal(Bank.PACK_LIST.reduce((n,p)=>n+p.count,0),2557);
   assert.equal(new Set(added.flatMap(p=>p.questions.map(q=>q.q))).size,200);
   for (const p of added) for (const q of p.questions) {
     assert.ok([q.right,...q.wrong].every(x=>x && x.trim()));
@@ -133,4 +141,40 @@ test('personal clue rotation is fresh for five games',()=>{
     room.questionnaire.forEach(q=>prompts.add(q.text));
   }
   assert.equal(prompts.size,15);
+});
+
+test('Culture Mix covers ten topics with fresh questions on rematches',()=>{
+  const packs = require('../server/packs/culture');
+  const enabled = packs.map(p=>p.id);
+  const fresh = new Set();
+  const hist = {};
+  for (const p of packs) {
+    assert.equal(p.questions.length,20);
+    for (const q of p.questions) {
+      assert.ok(!fresh.has(q.q));
+      fresh.add(q.q);
+      assert.ok([q.right,...q.wrong].every(x=>x.trim()));
+    }
+  }
+  for(let round=0;round<20;round++) {
+    const {questions} = Bank.buildContent('quiz',[],{enabled,rotate:true,hist});
+    assert.equal(new Set(questions.map(q=>q.pack)).size,10);
+    for(const q of questions) {
+      assert.ok(!hist[q.qid]);
+      hist[q.qid]=[1,Date.now()];
+      const row = Bank.BY_ID[q.pack].questions.find(x=>x.id===q.qid);
+      assert.equal(q.options[q.answer],row.right);
+    }
+  }
+  assert.equal(Object.keys(hist).length,200);
+});
+
+test('themed votes cover three rematches per show without repeating',()=>{
+  const room = {};
+  const seen = new Set();
+  for(const preset of ['culture','gta']) {
+    room.flow={preset};
+    for(let i=0;i<3;i++) for(const {q} of Show.polls(room,4)) seen.add(q);
+  }
+  assert.equal(seen.size,24);
 });

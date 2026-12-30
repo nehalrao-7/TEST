@@ -25,4 +25,15 @@ function pack(meta, questions, movies) {
   return p;
 }
 
-module.exports = { pack };
+// Each row supplies a clue and its answer. Distractors come from the same category.
+// The row order is fixed so question IDs and the exported deck are reproducible.
+function deck(id,name,emoji,lead,rows,group='everyone') {
+  const entries = rows.trim().split('\n').map(row=>row.split('~'));
+  const lines = entries.map(([clue,answer],i)=>{
+    const wrong = [3,7,13].map(offset=>entries[(i+offset)%entries.length][1]);
+    const difficulty = 1+Math.floor(5*i/entries.length);
+    return [difficulty,lead+clue,answer,...wrong].join('|');
+  });
+  return pack({id,name,emoji,group},lines.join('\n'));
+}
+module.exports = { pack, deck };

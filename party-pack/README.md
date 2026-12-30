@@ -3,6 +3,7 @@
 See [the host guide](START%20HERE.txt) for a same-Wi-Fi playtest. With a source checkout run `npm ci` first. The packaged kit already includes the dependencies.
 
 - **The Live Show** opens with optional personal clues, then Hive Mind, Who Said That?, Spot It, Quick Quiz, Green Light and Room Rewind. If nobody submits a unique clue, the show skips that round.
+- **[Culture Mix](https://party-pack-alpha.vercel.app/play?show=culture)** starts with four votes and takes a turn through ten topics, from night markets to viral hits. [Research and hosting notes](CULTURE.md).
 - **GTA Throwback** mixes local landmarks, Canadian pop culture and internet nostalgia with a live debate.
 - **Friends Night** is about the people in the room. Try Shuffle the three clues under Personal questions.
 - **All Ages** skips typing and mixes visual games, voting, memory and Time Warp.

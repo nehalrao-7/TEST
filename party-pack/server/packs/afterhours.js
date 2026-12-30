@@ -1,15 +1,4 @@
-// Each row supplies a clue and its answer. Distractors come from the same category.
-// The row order is fixed so question IDs and the exported deck are reproducible.
-const {pack} = require('./_lib');
-function deck(id,name,emoji,lead,rows,group='everyone') {
-  const entries = rows.trim().split('\n').map(row=>row.split('~'));
-  const lines = entries.map(([clue,answer],i)=>{
-    const wrong = [3,7,13].map(offset=>entries[(i+offset)%entries.length][1]);
-    const difficulty = 1+Math.floor(5*i/entries.length);
-    return [difficulty,lead+clue,answer,...wrong].join('|');
-  });
-  return pack({id,name,emoji,group},lines.join('\n'));
-}
+const {pack,deck} = require('./_lib');
 module.exports = [
 deck('six','GTA landmarks','🚇','Where in the GTA? ',`
 A glass floor over the city and the EdgeWalk~CN Tower

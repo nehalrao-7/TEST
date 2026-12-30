@@ -10,6 +10,7 @@ const S = require('./state');
 
 const GROUPS = [
   { id: 'everyone', label: 'For everyone' },
+  { id: 'culture', label: 'Culture Mix' },
   { id: 'bolly', label: 'Bollywood' },
   { id: 'styles', label: 'Fun formats' },
   { id: 'indian', label: 'Indian' },
@@ -17,7 +18,7 @@ const GROUPS = [
   { id: 'canada', label: 'Canadian' },
   { id: 'newcomer', label: 'New to Canada' },
 ];
-const FILES = ['general', 'afterhours', 'fandom', 'bollywood', 'styles', 'indian', 'regional', 'canada', 'newcomer'];
+const FILES = ['general', 'afterhours', 'culture', 'fandom', 'bollywood', 'styles', 'indian', 'regional', 'canada', 'newcomer'];
 const PACKS = FILES.flatMap((f) => require(`./packs/${f}`));
 const BY_ID = Object.fromEntries(PACKS.map((p) => [p.id, p]));
 const PACK_LIST = PACKS.map((p) => ({ id: p.id, name: p.name, emoji: p.emoji, group: p.group, count: p.questions.length + p.movies.length }));
@@ -73,16 +74,20 @@ function choosePack(person, avail, votes, rand) {
   return weighted(from, (id) => 1 + (votes[id] || 0) * 2, rand);
 }
 
-function draw(kind, n, { players, enabled, difficulty, hist, rand, used }) {
+function draw(kind, n, { players, enabled, difficulty, hist, rand, used, rotate }) {
   const key = kind === 'movie' ? 'movies' : 'questions';
   let avail = enabled.filter((id) => BY_ID[id] && BY_ID[id][key].length);
   if (!avail.length) avail = ALL_IDS.filter((id) => BY_ID[id][key].length);
   const { people, votes } = voices(players, avail);
   const order = S.shuffle(people.map((_, i) => i));
+  const remaining = new Set(avail);
   const out = [];
   targets(n, difficulty).forEach((target, slot) => {
     const person = order.length ? people[order[slot % order.length]] : [];
-    let packIds = [choosePack(person, avail, votes, rand)];
+    // Themed shows sample every enabled topic before returning to one.
+    if (rotate && !remaining.size) avail.forEach(id => remaining.add(id));
+    let packIds = [choosePack(person, rotate ? [...remaining] : avail, votes, rand)];
+    if (rotate) remaining.delete(packIds[0]);
     for (let tries = 0; tries < 2; tries++) {
       const pool = packIds.flatMap((id) => BY_ID[id][key]).filter((x) => !used.has(x.id));
       if (pool.length) {
@@ -107,7 +112,7 @@ function render(x, time = 20) {
 function buildContent(type, players, opts = {}) {
   const rand = opts.rand || Math.random;
   const enabled = Array.isArray(opts.enabled) && opts.enabled.length ? opts.enabled : ALL_IDS;
-  const ctx = { players, enabled, difficulty: opts.difficulty || 'ramp', hist: opts.hist || {}, rand, used: new Set() };
+  const ctx = { players, enabled, difficulty: opts.difficulty || 'ramp', hist: opts.hist || {}, rand, used: new Set(), rotate: opts.rotate };
   const sizes = opts.sizes || {};
   if (type === 'movie') return { questions: draw('movie', sizes.movie || 6, ctx).map((x) => render(x)) };
   if (type === 'quiz') return { questions: draw('q', sizes.quiz || 10, ctx).map((x) => render(x)) };

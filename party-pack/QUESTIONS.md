@@ -1,6 +1,6 @@
 # Party Pack — question packs
 
-80 packs, 2357 questions. The right answer is in **bold**, wrong options follow. [1] very easy … [5] very hard.
+90 packs, 2557 questions. The right answer is in **bold**, wrong options follow. [1] very easy … [5] very hard.
 
 ## For everyone
 
@@ -686,6 +686,240 @@
 - [5] Which studio made Your Name (2016)? — **CoMix Wave Films** · Studio Ghibli · Madhouse · Kyoto Animation
 - [5] Spirited Away won the Oscar for… — **Best Animated Feature** · Best Picture · Best Song · Best Visual Effects
 - [5] Ash’s hometown in Pokémon is… — **Pallet Town** · Viridian City · Cerulean City · Lavender Town
+
+## Culture Mix
+
+See the [selection and research notes](CULTURE.md).
+
+### 🚋 Next stop, Toronto
+
+- [1] Where are we? A ferry from Jack Layton Terminal drops us near Centreville — **Centre Island** · Union Station · Gerrard India Bazaar · Parkdale
+- [1] Where are we? We’re crossing rainbow stripes at Church and Wellesley — **The Village** · Greektown · Canoe Landing Park · Woodside Square
+- [1] Where are we? We’re looking up at the Chinese archway by the library on Gerrard near Broadview — **East Chinatown** · Koreatown · Berczy Park · Princes’ Gates
+- [1] Where are we? The GO train, VIA and UP Express all meet under one roof — **Union Station** · North York Centre · Scarborough Town Centre · Sharp Centre for Design
+- [2] Where are we? We’re ordering souvlaki by the Alexander the Great statue on the Danforth — **Greektown** · Gerrard India Bazaar · Polson Pier · York Mills
+- [2] Where are we? We’re on Bloor between Christie and Bathurst for karaoke and hotteok — **Koreatown** · Canoe Landing Park · Sunnyside · Guild Park and Gardens
+- [2] Where are we? We just got off Line 1 at Empress Walk by Mel Lastman Square — **North York Centre** · Berczy Park · Parkdale · Wychwood Barns
+- [2] Where are we? We’re shopping for bangles on Gerrard between Greenwood and Coxwell — **Gerrard India Bazaar** · Scarborough Town Centre · Woodside Square · Centre Island
+- [3] Where are we? We hopped off the Spadina streetcar to find a giant red canoe in this park — **Canoe Landing Park** · Polson Pier · Princes’ Gates · The Village
+- [3] Where are we? We're looking at the dog fountain across from the Flatiron Building — **Berczy Park** · Sunnyside · Sharp Centre for Design · East Chinatown
+- [3] Where are we? A double-decker GO bus lets us off by the mall at McCowan and the 401 — **Scarborough Town Centre** · Parkdale · York Mills · Union Station
+- [3] Where are we? We’re in the Port Lands for a skyline photo at the end of Polson Street — **Polson Pier** · Woodside Square · Guild Park and Gardens · Greektown
+- [4] Where are we? We’re at the foot of Roncesvalles by a pedestrian bridge over the Gardiner — **Sunnyside** · Princes’ Gates · Wychwood Barns · Koreatown
+- [4] Where are we? We're eating momos on Queen West around Jameson — **Parkdale** · Sharp Centre for Design · Centre Island · North York Centre
+- [4] Where are we? The Scarborough mall at Finch and McCowan known for its dinosaur displays — **Woodside Square** · York Mills · The Village · Gerrard India Bazaar
+- [4] Where are we? We’re under the winged figure at the eastern entrance to Exhibition Place — **Princes’ Gates** · Guild Park and Gardens · East Chinatown · Canoe Landing Park
+- [5] Where are we? We’re staring at a checkered box on colourful stilts at OCAD U — **Sharp Centre for Design** · Wychwood Barns · Union Station · Berczy Park
+- [5] Where are we? Going south on Line 1, we just left Sheppard–Yonge and haven’t reached Lawrence. Which stop? — **York Mills** · Centre Island · Greektown · Scarborough Town Centre
+- [5] Where are we? We're at the Scarborough inn with a collection of rescued building façades — **Guild Park and Gardens** · The Village · Koreatown · Polson Pier
+- [5] Where are we? The old streetcar barns on Christie south of St. Clair now host a farmers market — **Wychwood Barns** · East Chinatown · North York Centre · Sunnyside
+
+### 🏟️ Toronto sports nights
+
+- [1] Which Raptor hit the four-bounce shot against Philly? — **Kawhi Leonard** · Auston Matthews · John Tavares · Sebastian Giovinco
+- [1] Who flipped his bat against Texas in the 2015 ALDS? — **José Bautista** · Kyle Lowry · Pascal Siakam · Edwin Encarnación
+- [1] Which Blue Jay won the 2023 Home Run Derby, 16 years after his dad won it? — **Vladimir Guerrero Jr.** · Joe Carter · Bo Bichette · Tyler Bozak
+- [1] Which Leaf wears 34 and scored four goals in his NHL debut? — **Auston Matthews** · Vince Carter · Nav Bhatia · Nick Nurse
+- [2] Who ran through Golden State defenders in the 2019 Finals wearing number 7 for Toronto? — **Kyle Lowry** · John Tavares · Dave Stieb · Fred VanVleet
+- [2] Who hit the walk-off homer that ended the 1993 World Series? — **Joe Carter** · Pascal Siakam · DeMar DeRozan · Roy Halladay
+- [2] Which Raptor won the 2000 dunk contest after putting his arm through the hoop? — **Vince Carter** · Bo Bichette · Sebastian Giovinco · Jozy Altidore
+- [2] Which Leafs captain scored the overtime winner to eliminate Tampa Bay in 2023? — **John Tavares** · Nav Bhatia · Edwin Encarnación · Kawhi Leonard
+- [3] Which Raptor was nicknamed Spicy P? — **Pascal Siakam** · Dave Stieb · Tyler Bozak · José Bautista
+- [3] Which Jays shortstop shared a big-league last name with his dad Dante? — **Bo Bichette** · DeMar DeRozan · Nick Nurse · Vladimir Guerrero Jr.
+- [3] Which Raptors superfan wears a turban and has a courtside seat? — **Nav Bhatia** · Sebastian Giovinco · Fred VanVleet · Auston Matthews
+- [3] Who threw the first Blue Jays no-hitter, against Cleveland in 1990? — **Dave Stieb** · Edwin Encarnación · Roy Halladay · Kyle Lowry
+- [4] Which Raptor was traded to San Antonio in the deal that brought Kawhi north? — **DeMar DeRozan** · Tyler Bozak · Jozy Altidore · Joe Carter
+- [4] Which Toronto FC star was nicknamed the Atomic Ant? — **Sebastian Giovinco** · Nick Nurse · Kawhi Leonard · Vince Carter
+- [4] Which Blue Jay hit the 2016 wild-card walk-off and took his imaginary parrot around the bases? — **Edwin Encarnación** · Fred VanVleet · José Bautista · John Tavares
+- [4] Which Leaf scored the shootout winner in the snowy 2014 Winter Classic? — **Tyler Bozak** · Roy Halladay · Vladimir Guerrero Jr. · Pascal Siakam
+- [5] Who coached Toronto to the 2019 NBA title? — **Nick Nurse** · Jozy Altidore · Auston Matthews · Bo Bichette
+- [5] Which undrafted Raptors guard was nicknamed Steady Freddy? — **Fred VanVleet** · Kawhi Leonard · Kyle Lowry · Nav Bhatia
+- [5] Which Jays pitcher was nicknamed Doc and wore number 32? — **Roy Halladay** · José Bautista · Joe Carter · Dave Stieb
+- [5] Which US striker scored Toronto FC’s opener in the 2017 MLS Cup final? — **Jozy Altidore** · Vladimir Guerrero Jr. · Vince Carter · DeMar DeRozan
+
+### 📺 After school in Canada
+
+- [1] Name the show. A sponge flips burgers at the Krusty Krab — **SpongeBob SquarePants** · The Fairly OddParents · Kim Possible · Totally Spies!
+- [1] Name the show. An aardvark, his little sister D.W. and a library card — **Arthur** · 6teen · Wizards of Waverly Place · Danny Phantom
+- [1] Name the show. Two stepbrothers build a roller coaster while their platypus goes to work — **Phineas and Ferb** · Avatar: The Last Airbender · Degrassi: The Next Generation · Kid vs. Kat
+- [1] Name the show. A kid with fairy godparents named Cosmo and Wanda — **The Fairly OddParents** · Total Drama Island · Just for Laughs Gags · Uh Oh!
+- [2] Name the show. Six teens spend their shifts and their paycheques at the Galleria mall — **6teen** · Kim Possible · Recess · Polka Dot Door
+- [2] Name the show. A bald kid with a blue arrow wakes up after a century in ice — **Avatar: The Last Airbender** · Wizards of Waverly Place · Wild Kratts · The Raccoons
+- [2] Name the show. A summer camp where losers walk the Dock of Shame — **Total Drama Island** · Degrassi: The Next Generation · Totally Spies! · Mr. Dressup
+- [2] Name the show. A red-haired spy takes missions with Ron and a naked mole rat — **Kim Possible** · Just for Laughs Gags · Danny Phantom · SpongeBob SquarePants
+- [3] Name the show. A family of wizards runs a sandwich shop in Manhattan — **Wizards of Waverly Place** · Recess · Kid vs. Kat · Arthur
+- [3] Name the show. Drake played basketball star Jimmy Brooks in this high school drama — **Degrassi: The Next Generation** · Wild Kratts · Uh Oh! · Phineas and Ferb
+- [3] Name the show. A Canadian prank show with hidden cameras and almost no dialogue — **Just for Laughs Gags** · Totally Spies! · Polka Dot Door · The Fairly OddParents
+- [3] Name the show. The kids of Third Street School have a playground king named Bob — **Recess** · Danny Phantom · The Raccoons · 6teen
+- [4] Name the show. Two brothers called the Kratts jump into creature power suits — **Wild Kratts** · Kid vs. Kat · Mr. Dressup · Avatar: The Last Airbender
+- [4] Name the show. Three spies from Beverly Hills get sucked into WOOHP headquarters — **Totally Spies!** · Uh Oh! · SpongeBob SquarePants · Total Drama Island
+- [4] Name the show. A teen sees ghosts and saves Amity Park after a lab accident — **Danny Phantom** · Polka Dot Door · Arthur · Kim Possible
+- [4] Name the show. Coop tries to prove his sister’s hairless purple cat is an alien — **Kid vs. Kat** · The Raccoons · Phineas and Ferb · Wizards of Waverly Place
+- [5] Name the show. A Canadian game show with the Punisher, the Dump and a wheel — **Uh Oh!** · Mr. Dressup · The Fairly OddParents · Degrassi: The Next Generation
+- [5] Name the show. Canadian preschool TV with Humpty, Dumpty, Marigold, Bear and the elusive Polkaroo — **Polka Dot Door** · SpongeBob SquarePants · 6teen · Just for Laughs Gags
+- [5] Name the show. A raccoon called Bert battles a pink aardvark named Cyril Sneer — **The Raccoons** · Arthur · Avatar: The Last Airbender · Recess
+- [5] Name the show. A Canadian host pulls costumes from the Tickle Trunk with Casey and Finnegan nearby — **Mr. Dressup** · Phineas and Ferb · Total Drama Island · Wild Kratts
+
+### 🎧 Viral in Canada • 2025
+
+- [1] Who put this on your feed? Golden, from KPop Demon Hunters — **HUNTR/X** · Doechii · Leon Thomas · Cameron Whitcomb
+- [1] Who put this on your feed? Soda Pop and Your Idol, by a fictional boy band — **Saja Boys** · sombr · Teddybears · Benson Boone
+- [1] Who put this on your feed? Ordinary, including a wedding version — **Alex Warren** · Lola Young · Chrystal · Chappell Roan
+- [1] Who put this on your feed? Anxiety and DENIAL IS A RIVER — **Doechii** · Ravyn Lenae · MOLIY · Sabrina Carpenter
+- [2] Who put this on your feed? back to friends and undressed — **sombr** · Leon Thomas · bbno$ · Tate McRae
+- [2] Who put this on your feed? Messy, by a singer from South London — **Lola Young** · Teddybears · Jeff Buckley · Lady Gaga
+- [2] Who put this on your feed? Love Me Not, from the album Bird’s Eye — **Ravyn Lenae** · Chrystal · Cameron Whitcomb · Bad Bunny
+- [2] Who put this on your feed? MUTT, from the actor who played André on Victorious — **Leon Thomas** · MOLIY · Benson Boone · HUNTR/X
+- [3] Who put this on your feed? Punkrocker with Iggy Pop, heard in Superman — **Teddybears** · bbno$ · Chappell Roan · Saja Boys
+- [3] Who put this on your feed? The Days, remixed by NOTION — **Chrystal** · Jeff Buckley · Sabrina Carpenter · Alex Warren
+- [3] Who put this on your feed? Shake It To The Max (FLY), by a Ghanaian American singer — **MOLIY** · Cameron Whitcomb · Tate McRae · Doechii
+- [3] Who put this on your feed? check and 1-800, by a Vancouver rapper — **bbno$** · Benson Boone · Lady Gaga · sombr
+- [4] Who put this on your feed? Lover, You Should’ve Come Over, from the 1994 album Grace — **Jeff Buckley** · Chappell Roan · Bad Bunny · Lola Young
+- [4] Who put this on your feed? Quitter, by an American Idol contestant from Vancouver Island — **Cameron Whitcomb** · Sabrina Carpenter · HUNTR/X · Ravyn Lenae
+- [4] Who put this on your feed? The hit Beautiful Things, by the singer known for onstage flips — **Benson Boone** · Tate McRae · Saja Boys · Leon Thomas
+- [4] Who put this on your feed? The Giver, by the artist behind Pink Pony Club — **Chappell Roan** · Lady Gaga · Alex Warren · Teddybears
+- [5] Who put this on your feed? Manchild, the lead single from Man’s Best Friend — **Sabrina Carpenter** · Bad Bunny · Doechii · Chrystal
+- [5] Who put this on your feed? Sports car, from the Calgary dancer who released So Close to What — **Tate McRae** · HUNTR/X · sombr · MOLIY
+- [5] Who put this on your feed? Abracadabra, from the album Mayhem — **Lady Gaga** · Saja Boys · Lola Young · bbno$
+- [5] Who put this on your feed? DtMF, the title track of a Puerto Rican artist’s 2025 album — **Bad Bunny** · Alex Warren · Ravyn Lenae · Jeff Buckley
+
+### 🍧 Filipino party table
+
+- [1] What’s on the table? A purple yam that turns ice cream violet — **Ube** · Lumpiang Shanghai · Leche flan · Arroz caldo
+- [1] What’s on the table? Shaved ice, milk and a tower of toppings you’re meant to mix together — **Halo-halo** · Adobo · Sisig · Biko
+- [1] What’s on the table? A whole roast pig with crackly skin — **Lechon** · Sinigang · Kare-kare · Taho
+- [1] What’s on the table? Crispy little fried spring rolls filled with ground meat — **Lumpiang Shanghai** · Filipino spaghetti · Turon · Bibingka
+- [2] What’s on the table? Chicken or pork braised with vinegar, garlic and often soy sauce — **Adobo** · Leche flan · Pandesal · Pancit palabok
+- [2] What’s on the table? A sour soup often made with tamarind — **Sinigang** · Sisig · Mango float · Puto bumbong
+- [2] What’s on the table? Sweet red sauce and slices of hot dog over noodles — **Filipino spaghetti** · Kare-kare · Arroz caldo · Tapsilog
+- [2] What’s on the table? A glossy caramel custard made with egg yolks — **Leche flan** · Turon · Biko · Ube
+- [3] What’s on the table? A sizzling chopped pork dish associated with Pampanga — **Sisig** · Pandesal · Taho · Halo-halo
+- [3] What’s on the table? An oxtail stew with thick peanut sauce, often served with shrimp paste — **Kare-kare** · Mango float · Bibingka · Lechon
+- [3] What’s on the table? A banana and sometimes jackfruit wrapped up and fried with sugar — **Turon** · Arroz caldo · Pancit palabok · Lumpiang Shanghai
+- [3] What’s on the table? A soft bread roll dusted with crumbs, often eaten for breakfast — **Pandesal** · Biko · Puto bumbong · Adobo
+- [4] What’s on the table? A chilled dessert with layers of graham crackers, cream and ripe fruit — **Mango float** · Taho · Tapsilog · Sinigang
+- [4] What’s on the table? Hot rice porridge with chicken, ginger and toasted garlic — **Arroz caldo** · Bibingka · Ube · Filipino spaghetti
+- [4] What’s on the table? Glutinous rice, coconut milk and brown sugar set in a tray — **Biko** · Pancit palabok · Halo-halo · Leche flan
+- [4] What’s on the table? Warm silken tofu with brown sugar syrup and tiny sago pearls — **Taho** · Puto bumbong · Lechon · Sisig
+- [5] What’s on the table? A rice cake traditionally baked in banana leaves under and over hot coals — **Bibingka** · Tapsilog · Lumpiang Shanghai · Kare-kare
+- [5] What’s on the table? Thin rice noodles topped with orange shrimp sauce, egg and crushed pork rind — **Pancit palabok** · Ube · Adobo · Turon
+- [5] What’s on the table? A purple rice cake steamed in bamboo around Christmas — **Puto bumbong** · Halo-halo · Sinigang · Pandesal
+- [5] What’s on the table? A garlic fried rice, egg and cured beef breakfast combo — **Tapsilog** · Lechon · Filipino spaghetti · Mango float
+
+### 🥥 Caribbean bakery & beyond
+
+- [1] What did I order? A flaky yellow pastry filled with spicy ground beef — **Jamaican patty** · Coco bread · Dhalpuri · Griot
+- [1] What did I order? Smoky chicken seasoned with allspice and Scotch bonnet — **Jerk chicken** · Rice and peas · Pepperpot · Mofongo
+- [1] What did I order? A pair of bara with curried chickpeas and chutney from Trinidad and Tobago — **Doubles** · Ackee and saltfish · Buss up shut · Pholourie
+- [1] What did I order? A soft folded bread you can tuck a Jamaican patty into — **Coco bread** · Sorrel · Festival · Cou-cou
+- [2] What did I order? A Jamaican side with kidney beans, coconut milk and thyme — **Rice and peas** · Dhalpuri · Pelau · Sweet potato pudding
+- [2] What did I order? A Jamaican breakfast pairing a yellow fruit with cured cod — **Ackee and saltfish** · Pepperpot · Bake and shark · Salara
+- [2] What did I order? A deep red holiday drink steeped from hibiscus and often ginger — **Sorrel** · Buss up shut · Griot · Pikliz
+- [2] What did I order? A Trinidadian flatbread with ground split peas between its layers — **Dhalpuri** · Festival · Mofongo · Jamaican patty
+- [3] What did I order? A Guyanese Christmas stew darkened with cassareep — **Pepperpot** · Pelau · Pholourie · Jerk chicken
+- [3] What did I order? A Trinidadian layered roti torn up to look like a ripped shirt — **Buss up shut** · Bake and shark · Cou-cou · Doubles
+- [3] What did I order? A Jamaican sweet fried dumpling with cornmeal, often paired with fish — **Festival** · Griot · Sweet potato pudding · Coco bread
+- [3] What did I order? A one-pot Trinidadian dish of caramelized meat, rice and pigeon peas — **Pelau** · Mofongo · Salara · Rice and peas
+- [4] What did I order? A Trinidadian beach sandwich famously served at Maracas Bay — **Bake and shark** · Pholourie · Pikliz · Ackee and saltfish
+- [4] What did I order? A Haitian dish of marinated pork chunks fried until crisp — **Griot** · Cou-cou · Jamaican patty · Sorrel
+- [4] What did I order? A Puerto Rican mound of mashed fried green plantain with garlic — **Mofongo** · Sweet potato pudding · Jerk chicken · Dhalpuri
+- [4] What did I order? Golden fried split-pea flour balls with tamarind sauce in Guyana or Trinidad — **Pholourie** · Salara · Doubles · Pepperpot
+- [5] What did I order? A Barbadian cornmeal and okra dish often served with flying fish — **Cou-cou** · Pikliz · Coco bread · Buss up shut
+- [5] What did I order? A Jamaican dessert with grated sweet potato, spices and coconut milk — **Sweet potato pudding** · Jamaican patty · Rice and peas · Festival
+- [5] What did I order? A Guyanese bread roll with a bright pink spiral of sweet coconut — **Salara** · Jerk chicken · Ackee and saltfish · Pelau
+- [5] What did I order? A Haitian spicy cabbage and carrot pickle — **Pikliz** · Doubles · Sorrel · Bake and shark
+
+### 🧋 Night market crawl
+
+- [1] Name my order. Taiwanese milk tea with chewy tapioca pearls — **Bubble tea** · Tteokbokki · Taiyaki · Gua bao
+- [1] Name my order. Crispy Japanese balls hiding pieces of octopus — **Takoyaki** · Xiaolongbao · Egg waffle · Kuai tiao ruea
+- [1] Name my order. A Vietnamese baguette with pickled carrot and daikon — **Bánh mì** · Popcorn chicken · Hotteok · Apam balik
+- [1] Name my order. Korean rice cakes in a fiery red sauce — **Tteokbokki** · Phở · Okonomiyaki · Bánh xèo
+- [2] Name my order. A Chinese soup dumpling you can carefully sip from — **Xiaolongbao** · Taiyaki · Mango sticky rice · Tanghulu
+- [2] Name my order. Taiwanese bite-size fried chicken tossed with basil — **Popcorn chicken** · Egg waffle · Scallion pancake · Gyeran-ppang
+- [2] Name my order. A Vietnamese noodle soup scented with star anise and charred onion — **Phở** · Hotteok · Gua bao · Rolled ice cream
+- [2] Name my order. Fish-shaped Japanese cakes filled with sweet bean paste — **Taiyaki** · Okonomiyaki · Kuai tiao ruea · Bubble tea
+- [3] Name my order. A Hong Kong waffle that looks like a sheet of edible bubble wrap — **Egg waffle** · Mango sticky rice · Apam balik · Takoyaki
+- [3] Name my order. A golden Korean pancake oozing cinnamon and melted sugar — **Hotteok** · Scallion pancake · Bánh xèo · Bánh mì
+- [3] Name my order. A Japanese cabbage pancake with mayo and dancing bonito flakes — **Okonomiyaki** · Gua bao · Tanghulu · Tteokbokki
+- [3] Name my order. Thai sticky rice served with sliced golden fruit and coconut sauce — **Mango sticky rice** · Kuai tiao ruea · Gyeran-ppang · Xiaolongbao
+- [4] Name my order. A flaky spiral of pan-fried dough dotted with green onion — **Scallion pancake** · Apam balik · Rolled ice cream · Popcorn chicken
+- [4] Name my order. A Taiwanese steamed bun folded around pork belly and crushed peanuts — **Gua bao** · Bánh xèo · Bubble tea · Phở
+- [4] Name my order. Thai boat noodles sold in tiny bowls, traditionally from canals — **Kuai tiao ruea** · Tanghulu · Takoyaki · Taiyaki
+- [4] Name my order. A Malaysian griddled turnover with crushed peanuts and sweet corn — **Apam balik** · Gyeran-ppang · Bánh mì · Egg waffle
+- [5] Name my order. A Vietnamese sizzling turmeric crêpe with bean sprouts — **Bánh xèo** · Rolled ice cream · Tteokbokki · Hotteok
+- [5] Name my order. Red hawthorn fruits on a stick under a glassy sugar shell — **Tanghulu** · Bubble tea · Xiaolongbao · Okonomiyaki
+- [5] Name my order. A Korean winter snack of a whole egg baked in a little oval loaf — **Gyeran-ppang** · Takoyaki · Popcorn chicken · Mango sticky rice
+- [5] Name my order. A Thai frozen treat scraped off a metal plate in curls — **Rolled ice cream** · Bánh mì · Phở · Scallion pancake
+
+### 🥁 Desi dance floor
+
+- [1] Name the artist. The Punjabi star of Lover and the film Amar Singh Chamkila — **Diljit Dosanjh** · Daler Mehndi · Dhee · Anirudh Ravichander
+- [1] Name the artist. Why This Kolaveri Di went viral with this Tamil actor behind the mic — **Dhanush** · AP Dhillon · Panjabi MC · Intense
+- [1] Name the artist. The voice of Tum Hi Ho from Aashiqui 2 — **Arijit Singh** · Karan Aujla · Ali Sethi · RDB
+- [1] Name the artist. The singer of Tunak Tunak Tun who danced alongside copies of himself — **Daler Mehndi** · Sidhu Moose Wala · Neha Kakkar · Shubh
+- [2] Name the artist. Brown Munde collaborator whose documentary is called First of a Kind — **AP Dhillon** · Dhee · M.I.A. · Aditya Gadhvi
+- [2] Name the artist. The artist behind Softly and the album Making Memories — **Karan Aujla** · Panjabi MC · DIVINE · Tesher
+- [2] Name the artist. The Punjabi rapper behind 295 and the album Moosetape — **Sidhu Moose Wala** · Ali Sethi · Anirudh Ravichander · A. R. Rahman
+- [2] Name the artist. The singer who teamed up with Arivu for Enjoy Enjaami — **Dhee** · Neha Kakkar · Intense · Diljit Dosanjh
+- [3] Name the artist. The British Punjabi producer behind Mundian To Bach Ke — **Panjabi MC** · M.I.A. · RDB · Dhanush
+- [3] Name the artist. The Pakistani singer who performed Pasoori with Shae Gill — **Ali Sethi** · DIVINE · Shubh · Arijit Singh
+- [3] Name the artist. The singer who joined Badshah and Amar Arshi on the 2016 version of Kala Chashma — **Neha Kakkar** · Anirudh Ravichander · Aditya Gadhvi · Daler Mehndi
+- [3] Name the artist. The British Sri Lankan rapper behind Paper Planes — **M.I.A.** · Intense · Tesher · AP Dhillon
+- [4] Name the artist. The Mumbai rapper behind Jungli Sher and the album Kohinoor — **DIVINE** · RDB · A. R. Rahman · Karan Aujla
+- [4] Name the artist. The composer of the Arabic Kuthu track from Beast — **Anirudh Ravichander** · Shubh · Diljit Dosanjh · Sidhu Moose Wala
+- [4] Name the artist. The producer who teamed with AP Dhillon and Gurinder Gill on Excuses — **Intense** · Aditya Gadhvi · Dhanush · Dhee
+- [4] Name the artist. The British Punjabi group that recorded the Singh Is Kinng title track with Snoop Dogg — **RDB** · Tesher · Arijit Singh · Panjabi MC
+- [5] Name the artist. The artist behind the Punjabi singles We Rollin and Baller — **Shubh** · A. R. Rahman · Daler Mehndi · Ali Sethi
+- [5] Name the artist. The vocalist on the Gujarati hit Khalasi with composer Achint — **Aditya Gadhvi** · Diljit Dosanjh · AP Dhillon · Neha Kakkar
+- [5] Name the artist. The Canadian artist who brought Jason Derulo onto a remix of Jalebi Baby — **Tesher** · Dhanush · Karan Aujla · M.I.A.
+- [5] Name the artist. The singer of the 1990s Tamil hit Urvasi Urvasi alongside Suresh Peters and Shahul Hameed — **A. R. Rahman** · Arijit Singh · Sidhu Moose Wala · DIVINE
+
+### 💃 Latin dance night
+
+- [1] Who’s on the track? Waka Waka, the official song of the 2010 World Cup — **Shakira** · Luis Fonsi · Enrique Iglesias · Romeo Santos
+- [1] Who’s on the track? Gasolina, from the album Barrio Fino — **Daddy Yankee** · Ricky Martin · J Balvin · Celia Cruz
+- [1] Who’s on the track? Tití Me Preguntó, from Un Verano Sin Ti — **Bad Bunny** · Pitbull · Marc Anthony · Rauw Alejandro
+- [1] Who’s on the track? The Puerto Rican singer who invited Daddy Yankee onto Despacito — **Luis Fonsi** · Karol G · Rosalía · Maluma
+- [2] Who’s on the track? Livin’ la Vida Loca and The Cup of Life — **Ricky Martin** · Enrique Iglesias · Selena · Peso Pluma
+- [2] Who’s on the track? The Miami rapper nicknamed Mr. Worldwide on Give Me Everything — **Pitbull** · J Balvin · Anitta · Bizarrap
+- [2] Who’s on the track? The Colombian singer behind the album Mañana Será Bonito and the song Provenza — **Karol G** · Marc Anthony · Romeo Santos · Juan Luis Guerra
+- [2] Who’s on the track? The Spanish singer behind Bailando and Hero — **Enrique Iglesias** · Rosalía · Celia Cruz · Shakira
+- [3] Who’s on the track? The Colombian singer who teamed up with Willy William on Mi Gente — **J Balvin** · Selena · Rauw Alejandro · Daddy Yankee
+- [3] Who’s on the track? The salsa singer who recorded Vivir Mi Vida — **Marc Anthony** · Anitta · Maluma · Bad Bunny
+- [3] Who’s on the track? The Spanish artist who released Despechá and the album Motomami — **Rosalía** · Romeo Santos · Peso Pluma · Luis Fonsi
+- [3] Who’s on the track? The late Tejano star behind Bidi Bidi Bom Bom — **Selena** · Celia Cruz · Bizarrap · Ricky Martin
+- [4] Who’s on the track? The Brazilian singer who brought a viral floor move to Envolver — **Anitta** · Rauw Alejandro · Juan Luis Guerra · Pitbull
+- [4] Who’s on the track? The bachata star who fronted Aventura on Obsesión — **Romeo Santos** · Maluma · Shakira · Karol G
+- [4] Who’s on the track? The Cuban salsa legend known for La Vida Es un Carnaval — **Celia Cruz** · Peso Pluma · Daddy Yankee · Enrique Iglesias
+- [4] Who’s on the track? The Puerto Rican artist behind Todo de Ti and the album Vice Versa — **Rauw Alejandro** · Bizarrap · Bad Bunny · J Balvin
+- [5] Who’s on the track? The Colombian artist behind Hawái and Felices los 4 — **Maluma** · Juan Luis Guerra · Luis Fonsi · Marc Anthony
+- [5] Who’s on the track? The Mexican artist who joined Eslabon Armado on Ella Baila Sola — **Peso Pluma** · Shakira · Ricky Martin · Rosalía
+- [5] Who’s on the track? The Argentine producer whose session #53 features Shakira — **Bizarrap** · Daddy Yankee · Pitbull · Selena
+- [5] Who’s on the track? The Dominican singer behind Bachata Rosa and La Bilirrubina — **Juan Luis Guerra** · Bad Bunny · Karol G · Anitta
+
+### 🍿 Reality TV chaos
+
+- [1] Which show? Propose through a wall in the pods before you see your partner — **Love Is Blind** · The Bachelor · The Traitors · The Great British Bake Off
+- [1] Which show? A villa, a text and the chaos of Casa Amor — **Love Island** · RuPaul’s Drag Race · The Circle · Dance Moms
+- [1] Which show? Tribal Council, hidden immunity idols and a torch snuffer — **Survivor** · Too Hot to Handle · Big Brother · Married at First Sight
+- [1] Which show? A single man hands out roses at the end of the night — **The Bachelor** · The Amazing Race · Chopped · Dragons’ Den
+- [2] Which show? Drag queens face a lip sync for their lives — **RuPaul’s Drag Race** · The Traitors · The Masked Singer · Physical: 100
+- [2] Which show? Couples lose money if they break Lana’s kissing ban — **Too Hot to Handle** · The Circle · Selling Sunset · Cake Boss
+- [2] Which show? Teams race around the world with Detours and Roadblocks — **The Amazing Race** · Big Brother · The Great British Bake Off · Single’s Inferno
+- [2] Which show? A castle full of Faithfuls trying to survive a round table — **The Traitors** · Chopped · Dance Moms · Love Is Blind
+- [3] Which show? Players communicate through a social app and can catfish their neighbours — **The Circle** · The Masked Singer · Married at First Sight · Love Island
+- [3] Which show? A Head of Household can put houseguests on the block — **Big Brother** · Selling Sunset · Dragons’ Den · Survivor
+- [3] Which show? Chefs open mystery baskets and someone gets cut after each course — **Chopped** · The Great British Bake Off · Physical: 100 · The Bachelor
+- [3] Which show? Celebs sing in elaborate costumes until their identities are revealed — **The Masked Singer** · Dance Moms · Cake Boss · RuPaul’s Drag Race
+- [4] Which show? An agent at the Oppenheim Group rings a bell after selling a luxury home — **Selling Sunset** · Married at First Sight · Single’s Inferno · Too Hot to Handle
+- [4] Which show? Amateur bakers face a technical challenge and a showstopper in a British tent — **The Great British Bake Off** · Dragons’ Den · Love Is Blind · The Amazing Race
+- [4] Which show? A US dance instructor named Abby Lee ranks her students in a pyramid — **Dance Moms** · Physical: 100 · Love Island · The Traitors
+- [4] Which show? People agree to get legally hitched to strangers chosen by experts in the US version — **Married at First Sight** · Cake Boss · Survivor · The Circle
+- [5] Which show? Entrepreneurs pitch to Canadian investors including Arlene Dickinson in a den — **Dragons’ Den** · Single’s Inferno · The Bachelor · Big Brother
+- [5] Which show? A Korean contest starts with a hundred competitors and plaster torsos — **Physical: 100** · Love Is Blind · RuPaul’s Drag Race · Chopped
+- [5] Which show? A New Jersey family of professional pastry chefs builds wild cakes at Carlo’s Bakery — **Cake Boss** · Love Island · Too Hot to Handle · The Masked Singer
+- [5] Which show? Singles leave Inferno for a luxury hotel called Paradise on this Korean show — **Single’s Inferno** · Survivor · The Amazing Race · Selling Sunset
 
 ## Bollywood
 

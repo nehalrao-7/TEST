@@ -32,6 +32,7 @@
     ['show','The Live Show','12 min · Your clues, fast fingers and a final rewind','🎙️'],
     ['quick','Quick Chaos','5 min · Three games with no typing','⚡'],
     ['social','Friends Night','10 min · Pitch wild ideas and guess who said it','📣'],
+    ['culture','Culture Mix','9 min · Night markets, viral hits and watch parties','🧋'],
     ['gta','GTA Throwback','10 min · Toronto, snacks and internet nostalgia','🚇'],
     ['family','All Ages','9 min · Pictures, memory and pop history','🎈'],
     ['classic','The Marathon','22 min · Trivia, teams and dancing','🪩']

@@ -223,10 +223,10 @@ function startGame(gid) {
     if (!questions.length) Object.assign(game,{gen:'warp',title:'Time Warp',emoji:'⏳'});
     content = {questions:questions.length ? questions : Encore.warp(s,3)};
   }
-  else if (entry.gen === 'poll') content = { questions: Show.polls(s, s.flow.preset === 'quick' ? 3 : ['show','social','family','gta'].includes(s.flow.preset) ? 4 : 7) };
+  else if (entry.gen === 'poll') content = { questions: Show.polls(s, s.flow.preset === 'quick' ? 3 : ['show','social','family','gta','culture'].includes(s.flow.preset) ? 4 : 7) };
   else if (entry.gen) content = M.generate(entry.gen, levelFor(s, gid));
   else {
-    content = B.buildContent(game.bank, players, { enabled: enabledPacks(s), difficulty: levelFor(s, gid), hist: s.qHist || {}, sizes: ['show','gta'].includes(s.flow.preset) ? { quiz: 7 } : {} });
+    content = B.buildContent(game.bank, players, { enabled: enabledPacks(s), difficulty: levelFor(s, gid), hist: s.qHist || {}, rotate: ['culture','gta'].includes(s.flow.preset), sizes: ['show','gta'].includes(s.flow.preset) ? { quiz: 7 } : {} });
     const ids = B.questionIds(content);
     const hashes = players.filter((p) => !p.bot && p.emailHash).map((p) => p.emailHash);
     s.qHist = s.qHist || {};
@@ -442,10 +442,14 @@ function playerAction(p, a) {
     case 'preset': {
       hostOnly();
       if (f.stage !== 'lobby' || !Object.hasOwn(Show.presets, a.id)) return;
-      if (a.id === 'gta' && f.preset !== 'gta') {
-        f.previousPacks = [...enabledPacks(s)];
-        s.settings.packs = ['six','gtaLife','webthrowback','canada-slang','canada-food','canada-pop','hockey'];
-      } else if (a.id !== 'gta' && f.previousPacks) {
+      if (['gta','culture'].includes(a.id)) {
+        if (f.preset !== a.id) {
+          f.previousPacks ??= [...enabledPacks(s)];
+          s.settings.packs = a.id === 'culture'
+            ? B.PACK_LIST.filter(p => p.group === 'culture').map(p => p.id)
+            : ['six','gtaLife','webthrowback','canada-slang','canada-food','canada-pop','hockey','homeCrowd','nextStop','afterSchool'];
+        }
+      } else if (f.previousPacks) {
         s.settings.packs = f.previousPacks;
         delete f.previousPacks;
       }
@@ -535,7 +539,7 @@ function playerAction(p, a) {
       if (people.length < 2) throw new Error('You need at least 2 players.');
       const waiting = people.filter((x) => !x.bot && x.id !== p.id && !f.ready[x.id]);
       if (waiting.length) throw new Error(`Waiting on ${waiting.map((x) => x.name).join(', ')} to tap Ready.`);
-      if (f.preset === 'gta' || !f.order.some(id => gameById(id).bank || id === 'spotlight')) { D.nextGame(s, ctx()); return; }
+      if (['gta','culture'].includes(f.preset) || !f.order.some(id => gameById(id).bank || id === 'spotlight')) { D.nextGame(s, ctx()); return; }
       f.stage = 'profile';
       f.until = Date.now() + (['show','social'].includes(f.preset) ? 45000 : D.PROFILE_MS);
       s.tv.view = 'lobby';
