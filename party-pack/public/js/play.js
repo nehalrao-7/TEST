@@ -28,7 +28,9 @@
   const at = (ms) => { if (ms > App.now()) setTimeout(render, ms - App.now() + 20); };
 
   // =================== HOME: create / join / rejoin ===================
+  let wagerTurn = null;
   const formats = [
+    ['crown','The Crown','12 min · Earn coins, make secret deals and bet on your memory','👑'],
     ['show','The Live Show','12 min · Your clues, fast fingers and a final rewind','🎙️'],
     ['quick','Quick Chaos','5 min · Three games with no typing','⚡'],
     ['social','Friends Night','10 min · Pitch wild ideas and guess who said it','📣'],
@@ -167,7 +169,7 @@
     const f = S.flow;
     const hostCtl = isHost() && ['game', 'standings', 'profile'].includes(f.stage)
       ? `<div class="host-ctl">${f.paused ? '<button class="icon-btn on" data-host="resume" aria-label="Resume">▶</button>' : '<button class="icon-btn" data-host="pause" aria-label="Pause">⏸</button>'}<button class="icon-btn" data-host="skip" aria-label="Skip ahead">⏭</button></div>` : '';
-    App.patch(document.getElementById('hdr'), `<div class="head-row">${av(m)}<div class="who"><b>${esc(m.name)}${m.host ? ' <span class="crown">👑</span>' : ''}</b><span class="muted">${esc(S.code)}${t ? ` · ${esc(t.emoji)} ${esc(String(t.name).replace(/^Team /, ''))}` : ''}</span></div>
+    App.patch(document.getElementById('hdr'), `<div class="head-row">${av(m)}<div class="who"><b>${esc(m.name)}${m.host ? ' <span class="crown">👑</span>' : ''}</b><span class="muted">${m.coins!=null && f.stage==='game' && S.live?.gameId!=='rewind' ? '🪙 '+m.coins : esc(S.code)}${t ? ` · ${esc(t.emoji)} ${esc(String(t.name).replace(/^Team /, ''))}` : ''}</span></div>
       <button class="icon-btn" data-sound aria-label="Toggle sound">${App.soundOn ? '🔊' : '🔇'}</button>${hostCtl}<div class="score-pill"><b id="scoreNum"></b><small>pts</small></div></div>${f.paused ? '<div class="paused-bar">⏸ Paused by the host</div>' : ''}`);
     const el = document.getElementById('scoreNum');
     if (!el) return;
@@ -245,6 +247,7 @@
         <div class="eyebrow">Choose your show</div>
         <div class="formats">${formats.map(([id,name,,icon])=>`<button class="format" data-format="${id}" aria-pressed="${f.preset===id}"><span>${icon}</span>${name}</button>`).join('')}</div>
         <div class="show-note">${choice ? choice[2] : 'Custom · about '+mins+' min'}</div>
+        ${f.crown ? `<div class="vault"><small>👑 THE CROWN · NIGHT ${f.crown.matches+1}</small><b>${esc(f.crown.last || 'Who can you trust?')}</b><span>Start with 2 coins. Earn one per correct pick, up to 6. Buy protection or cash out in Trust Issues.</span></div>` : ''}
         <div class="lineup">${lineup}</div></div>
         <div class="start-bar"><button class="btn big block" data-host="start" ${waiting.length || S.players.length < 2 ? 'disabled' : ''}>Start the party</button>
         <p class="muted small center">${S.players.length < 2 ? 'Waiting for at least one more player.' : waiting.length ? `Waiting on ${waiting.map((p) => esc(p.name)).join(', ')}` : 'Everyone’s ready!'}</p></div>
@@ -270,17 +273,24 @@
   // =================== PROFILE ===================
   function profile() {
     const P = S.profile;
-    if (!draft) draft = { age: '', interests: [], genres: [], answers: {} };
+    const crown = S.flow.preset==='crown';
+    if (!draft) {
+      const saved = crown && store.get('crownTopics');
+      const interests = saved ? saved.split(',').filter(id=>P.topics.some(t=>t.id===id)) : [];
+      draft = { age:'', interests, genres:[], answers:{}, remember:crown && saved!==null };
+    }
     const chips = (list, sel, attr) => list.map((x) => { const id = x.id || x; const lbl = x.label ? `${x.emoji} ${x.label}` : x; return `<button type="button" class="pick ${sel.includes(id) ? 'on' : ''}" data-${attr}="${esc(id)}">${esc(lbl)}</button>`; }).join('');
     const others = S.players.filter((p) => p.id !== me().id);
-    const brief = ['show','social'].includes(S.flow.preset);
+    const brief = ['show','social','crown'].includes(S.flow.preset);
     const prompts = brief ? P.prompts.filter(q => q.type === 'text').slice(0,3) : P.prompts;
     const fun = prompts.map((q) => q.type === 'vote' || q.type === 'pick'
       ? `<label class="field">${esc(q.text)}</label><div class="picks">${others.map((p) => `<button type="button" class="pick ${draft.answers[q.id] === p.id ? 'on' : ''}" data-ans="${q.id}" data-val="${p.id}">${esc(p.avatar)} ${esc(p.name)}</button>`).join('')}</div>`
       : `<label class="field" for="q_${q.id}">${esc(q.text)}</label><input id="q_${q.id}" data-text="${q.id}" maxlength="60" placeholder="${esc(q.ph || '')}" value="${esc(draft.answers[q.id] || '')}" />`).join('');
     if (brief) return ['profile', `<div class="stack profile"><div class="eyebrow">BACKSTAGE · <span data-count="${S.flow.until}"></span>s</div>
-      <h2>Give the room a clue</h2><p>Write one or more. Your answer and name may appear on every screen. Leave anything blank.</p>
-      ${fun}${S.flow.preset === 'social' ? '' : `<details data-panel="topics" ${openPanels.topics ? 'open' : ''}><summary>Pick quiz topics · optional</summary><div class="picks">${chips(P.topics, draft.interests, 'topic')}</div></details>`}
+      <h2>${crown?'Make it yours':'Give the room a clue'}</h2><p>Write one or more. Your answer and name may appear on every screen. Leave anything blank.</p>
+      ${crown ? `<div class="vault"><b>Build tonight’s quiz</b><span>Pick your favourite topics. The room’s results and feedback shape the next game.</span><div class="picks">${chips(P.topics,draft.interests,'topic')}</div>
+      <button class="pick ${draft.remember?'on':''}" data-remember aria-pressed="${draft.remember}">${draft.remember?'✓ Remembering · tap to forget':'Remember picks & likes on this device'}</button></div>` : ''}
+      ${fun}${crown || S.flow.preset === 'social' ? '' : `<details data-panel="topics" ${openPanels.topics ? 'open' : ''}><summary>Pick quiz topics · optional</summary><div class="picks">${chips(P.topics, draft.interests, 'topic')}</div></details>`}
       <button class="btn block big" data-profile-done>Done</button><button class="linkish" data-pass>Skip without sharing</button></div>`, 'none'];
     const html = `<div class="stack profile"><div><h2>Quick profile</h2><p class="muted">All optional. Answers may be shown with your name.</p></div>
       <div class="card stack"><label class="field">Your age</label><div class="picks">${chips(P.ageBands, [draft.age], 'age')}</div>
@@ -296,7 +306,7 @@
     return `<div class="opt-list ${cls}">${options.map((o, i) => `<button class="opt-pad o${i} ${mine === i ? 'chosen' : ''} ${hint && hint.includes(i) ? 'gone' : ''}" style="--i:${i}" data-answer="${i}" ${disabled || mine != null ? 'disabled' : ''}>${shape(i)}<span>${esc(o)}</span></button>`).join('')}</div>`;
   }
   function qCard(q, extra = '') {
-    return `<div class="q-card">${q.clue ? `<div class="clue-big">${esc(q.clue)}</div>` : ''}${q.clue && /^guess the movie!?$/i.test(q.q) ? '' : `<div class="q-text">${esc(q.q)}</div>`}${extra}</div>`;
+    return `<div class="q-card">${q.topic?`<div class="eyebrow">${esc(q.topic)}</div>`:''}${q.clue ? `<div class="clue-big">${esc(q.clue)}</div>` : ''}${q.clue && /^guess the movie!?$/i.test(q.q) ? '' : `<div class="q-text">${esc(q.q)}</div>`}${extra}</div>`;
   }
   const locked = () => `<p class="locked">🔒 Locked in · ${S.live.answered} / ${S.players.length} answered</p>`;
   // Spot It: a grid of look-alikes; the cells are the answer buttons.
@@ -314,6 +324,7 @@
     return `<div class="poll-bars">${q.options.map((o, i) => { const pct = Math.round((100 * r.counts[i]) / total); return `<div class="poll-bar o${i} ${r.majority.includes(i) ? 'win' : ''}"><i style="--w:${pct}%"></i><span>${esc(o)}${mine === i ? ' · you' : ''}</span><b>${pct}%</b></div>`; }).join('')}</div>`;
   }
   const QUIZ_INTRO = {
+    deal:'Negotiate out loud. Lock your move in secret. You have three deals before your coins turn into points.',
     warp: 'Which happened first? Tap the earlier event. We’ll reveal both years.',
     pitch: 'Take a side. You have 15 seconds to sell it out loud. Vote when the timer ends.',
     rewind: 'Remember what this room voted for. Pick the winning answer or a tie.',
@@ -323,7 +334,28 @@
     flash: 'A row of pictures appears for a few seconds. Then a question about it.',
     math: 'Quick sums. Faster answers score more.',
   };
+  function dealScene(L,head,waiting) {
+    const q=L.question, m=L.mine, mult=L.doubleDiya?2:1;
+    const group=q.groups.find(g=>g.includes(me().id)) || [];
+    const name=id=>esc(S.players.find(p=>p.id===id)?.name || 'Guest');
+    const partners=group.filter(id=>id!==me().id).map(name).join(' & ');
+    const title=`<div class="vault"><small>🪙 ${me().coins} COINS · ${esc(q.q)}</small><b>${partners?'You & '+partners:'Watch this deal'}</b></div>`;
+    if (L.result) {
+      const row=L.result.rows.find(players=>players.some(p=>p.id===me().id)) || [];
+      return ['deal-reveal-'+L.qIndex,head+title+row.map(p=>
+        `<div class="contract"><b>${name(p.id)} · ${q.options[p.choice]||'Pass'}</b><span>+${p.points}${p.cash?' (includes '+p.cash+' saved)':''}</span></div>`).join('')+
+        '<aside class="mic">'+esc(L.result.commentary)+'</aside>', 'watch'];
+    }
+    const rules=['Earn '+180*mult+' unless a thief gets through.', 'Earn '+300*mult+' only as the lone thief with no shield in play.',
+      'Pay 3 coins. Block every thief. Earn '+250*mult+' if attacked, otherwise '+100*mult+'.'];
+    return ['deal-'+L.qIndex,head+title+
+      q.options.map((x,i)=>`<button class="contract ${m.choice===i?'sealed':''}" data-answer="${i}" ${waiting||m.answered||!group.length||(i===2&&me().coins<3)?'disabled':''}><b>${['🤝','🐍','🛡️'][i]} ${x}</b><span>${rules[i]}</span></button>`).join('')+
+      (m.answered?locked():waiting?`<p class="locked">Talk first · <b data-count="${L.opensAt}"></b>s</p>`:'')+
+      '<p class="locked">Two thieves both lose. Leftover coins pay 20 pts each after deal three.</p>', 'none'];
+  }
+
   function quizM(L) {
+    if (L.phase==='intro' && S.flow.crown && L.gameId==='rewind') return ['q-intro',center('👑','The final wager','Remember the votes and secret deals. Before each answer, optionally risk 100 points for a 150-point bonus.'),'watch'];
     if (L.phase === 'intro') return ['q-intro', center(esc(L.emoji), esc(L.title), QUIZ_INTRO[L.gen] || `${L.total} questions · faster answers score more${L.mode === 'team' ? ' · teams share their average' : ''}`, `<div class="chip accent">${L.total} rounds</div>`), 'watch'];
     if (L.phase === 'final') return ['q-final', center('🎆', 'Round complete!', 'Standings coming up…'), 'watch'];
     const q = L.question;
@@ -334,6 +366,7 @@
     at(L.opensAt);
     const open = L.phase === 'question' && !waiting;
     const head = `<div class="q-head"><span>${L.qIndex + 1} <small>of ${L.total}</small>${L.doubleDiya ? ' <em class="chip accent">×2</em>' : ''}</span>${open ? `<b data-count="${L.deadline}"></b>` : ''}</div>${open ? timer(L.opensAt, L.deadline) : '<div class="timer idle"></div>'}`;
+    if (q.kind==='deal') return dealScene(L,head,waiting);
     if (L.phase === 'question') {
       if (waiting && L.gen === 'pitch') return [`pitch-${L.qIndex}`,
         `<div class="pitch-label">Make your case · <b data-count="${L.opensAt}"></b>s</div>`+qCard(q)+
@@ -348,7 +381,8 @@
       if (q.kind === 'poll') return [`q-${L.qIndex}`, head + qCard(q) + pads(q.options, m.choice, null, false, 'two') + (m.choice != null ? locked() : L.gen === 'pitch' ? '<p class="locked">Vote now! Back the winning pitch.</p>' : '<p class="locked">What will most people pick?</p>'), 'none'];
       const hintPu = !q.kind && q.options.length >= 4 && me().powerups.find((p) => p.type === 'hint' && !p.used);
       const hintBtn = hintPu && m.choice == null && !m.hint ? `<button class="hint-pill" data-pu="${hintPu.id}">✂️ 50/50 — remove 2</button>` : '';
-      return [`q-${L.qIndex}`, head + qCard(q) + pads(q.options, m.choice, m.hint, false, q.kind === 'flash' ? 'emoji' : '') + (m.choice != null ? locked() : hintBtn), 'none'];
+      const bet = q.wager && !m.answered ? `<button data-bet aria-pressed="${wagerTurn===L.opensAt}" class="pick ${wagerTurn===L.opensAt?'on':''}">${wagerTurn===L.opensAt?'✓ Wager on':'Risk 100 pts'} · +150 if right / −100 if wrong</button>` : '';
+      return [`q-${L.qIndex}`, head + qCard(q) + bet + pads(q.options, m.choice, m.hint, false, q.kind === 'flash' ? 'emoji' : '') + (m.choice != null ? locked() : hintBtn), 'none'];
     }
     const r = L.result || { counts: [], majority: [] };
     const right = m.right;
@@ -357,7 +391,10 @@
     const teamPts = L.mode === 'team' && me().teamId && r.perTeam ? r.perTeam[me().teamId] || 0 : null;
     let base = m.choice == null ? '😴 No answer' : right ? (teamPts != null ? '✅ Right!' : `✅ +${pts}`) : '❌ Not this time';
     if (q.kind === 'poll' && m.choice != null) base = right ? `🐝 With the hive! +${pts}` : '🐺 Lone wolf this time';
-    const verdict = `${r.commentary ? `<aside class="mic">${esc(r.commentary)}</aside>` : ''}<div class="verdict ${right ? 'good' : 'bad'}">${base}${teamPts ? ` · team +${teamPts}` : ''}${m.bonus ? ` · 🔥 +${m.bonus}` : ''}</div>`;
+    if (m.wager) base = right ? '🎲 Wager won · +'+pts : '🎲 Wager lost · −100';
+    const feedback = q.rate && m.answered ? (m.vote ? '<p class="locked">Saved for the rematch</p>' :
+      '<div class="picks"><button class="pick" data-vote-topic="1">More like this</button><button class="pick" data-vote-topic="-1">Less like this</button></div>') : '';
+    const verdict = feedback + `${r.commentary ? `<aside class="mic">${esc(r.commentary)}</aside>` : ''}<div class="verdict ${right ? 'good' : 'bad'}">${base}${teamPts ? ` · team +${teamPts}` : ''}${m.bonus ? ` · 🔥 +${m.bonus}` : ''}</div>`;
     if (q.kind === 'spot') return [`q-r-${L.qIndex}`, head + spotGrid(q, m.choice, r.answer) + verdict, 'watch'];
     if (q.kind === 'poll') return [`q-r-${L.qIndex}`, head + qCard(q) + pollBars(q, r, m.choice) + verdict, 'watch'];
     const row = q.kind === 'flash' && q.flash ? flashRow(L, q, true) : '';
@@ -655,6 +692,18 @@
     if ((b = el('[data-format]'))) { send({type:'preset',id:b.dataset.format}); return; }
     if ((b = el('[data-theme]'))) { send({ type: 'setTheme', theme: b.dataset.theme }); return; }
     if (el('[data-shuffle]')) { send({type:'prompt',op:'shuffle'}); return; }
+    if (el('[data-bet]')) { wagerTurn = wagerTurn===S.live.opensAt ? null : S.live.opensAt; render(); return; }
+    if ((b=el('[data-vote-topic]'))) {
+      const vote=Number(b.dataset.voteTopic), topic=S.live.question.rate;
+      send({type:'rateTopic',index:S.live.qIndex,vote},()=>{
+        const saved=store.get('crownTopics');
+        if (saved===null || !topic) return;
+        const list=saved.split(',').filter(x=>x && x!==topic);
+        if (vote>0) list.unshift(topic);
+        store.set('crownTopics',list.slice(0,20).join(','));
+      });
+      return;
+    }
     if ((b = el('[data-answer]'))) {
       const turn = S.live?.opensAt;
       if (submitting != null && submitting === turn) return;
@@ -662,7 +711,7 @@
       b.classList.add('chosen');
       app.querySelectorAll('[data-answer]').forEach(btn => { btn.disabled = true; });
       App.vibrate(25);
-      sock.emit('player',{type:'game', action:{type:'answer',choice:Number(b.dataset.answer)}},r=>{
+      sock.emit('player',{type:'game', action:{type:'answer',choice:Number(b.dataset.answer),gameId:S.live.gameId,index:S.live.qIndex,wager:wagerTurn===turn}},r=>{
         if (submitting === turn) submitting = null;
         if (r?.error && S?.live?.opensAt === turn && !S.live.mine?.answered) {
           App.toast(r.error,true);
@@ -712,12 +761,18 @@
     if ((b = el('details[data-panel] > summary'))) { const d = b.parentElement; openPanels[d.dataset.panel] = !d.open; return; }
     if ((b = el('[data-kick]'))) { if (confirm('Remove this player?')) send({ type: 'kick', pid: b.dataset.kick }); return; }
     if ((b = el('[data-age]'))) { draft.age = b.dataset.age; render(); return; }
-    if ((b = el('[data-topic]'))) { const v = b.dataset.topic; draft.interests = draft.interests.includes(v) ? draft.interests.filter((x) => x !== v) : [...draft.interests, v]; render(); return; }
+    if (el('[data-remember]')) {
+      draft.remember=!draft.remember;
+      if (!draft.remember) store.del('crownTopics');
+      render(); return;
+    }
+    if ((b = el('[data-topic]'))) { const v = b.dataset.topic; if (draft.interests.length>=20 && !draft.interests.includes(v)) { App.toast('Choose up to 20 topics'); return; } draft.interests = draft.interests.includes(v) ? draft.interests.filter((x) => x !== v) : [...draft.interests, v]; render(); return; }
     if ((b = el('[data-genre]'))) { const v = b.dataset.genre; draft.genres = draft.genres.includes(v) ? draft.genres.filter((x) => x !== v) : [...draft.genres, v]; render(); return; }
     if ((b = el('[data-ans]'))) { draft.answers[b.dataset.ans] = b.dataset.val; render(); return; }
     if (el('[data-profile-done]')) {
       document.querySelectorAll('[data-text]').forEach((i) => { draft.answers[i.dataset.text] = i.value.trim(); });
 
+      if (draft.remember) store.set('crownTopics',draft.interests.slice(0,20).join(','));
       send({ type: 'profile', ...draft }, () => { App.confetti(0.6); });
       return;
     }

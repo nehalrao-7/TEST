@@ -90,7 +90,7 @@ const Director = require('../server/director');
 
 test('each preset points to distinct, playable games', () => {
   const games = new Set(Director.CATALOG.map(g=>g.id));
-  assert.equal(games.size,14);
+  assert.equal(games.size,15);
   for (const order of Object.values(Show.presets)) {
     assert.equal(new Set(order).size,order.length);
     assert.ok(order.every(id=>games.has(id)));
@@ -177,4 +177,90 @@ test('themed votes cover three rematches per show without repeating',()=>{
     for(let i=0;i<3;i++) for(const {q} of Show.polls(room,4)) seen.add(q);
   }
   assert.equal(seen.size,24);
+});
+
+const Crown = require('../server/crown');
+const State = require('../server/state');
+const {quiz} = require('../server/games').engines;
+
+function crownRoom(n) {
+  const room = State.freshState();
+  State.setState(room);
+  room.flow={stage:'game',preset:'crown'};
+  for(let i=0;i<n;i++) State.createPlayer({name:'Player '+i});
+  Crown.start(room);
+  return room;
+}
+
+test('Crown deals cover odd tables, shields, double theft and timeouts',()=>{
+  for(const n of [2,3,4,5,15,16,40]){
+    const room=crownRoom(n);
+    for(const q of Crown.deals(room)){
+      assert.deepEqual(q.groups.flat().sort(),Object.keys(room.players).sort());
+      assert.ok(q.groups.every(g=>[2,3].includes(g.length)));
+    }
+  }
+  assert.deepEqual(Crown.resolve([0,0]),[180,180]);
+  assert.deepEqual(Crown.resolve([0,1]),[0,300]);
+  assert.deepEqual(Crown.resolve([1,1]),[0,0]);
+  assert.deepEqual(Crown.resolve([1,2,0]),[0,250,180]);
+  assert.deepEqual(Crown.resolve([1,undefined]),[100,0]);
+});
+
+test('Trust Issues keeps moves secret, charges once and pays once',()=>{
+  const room=crownRoom(2);
+  const [a,b]=Object.values(room.players);
+  const game={id:'deal',mode:'individual',content:{questions:Crown.deals(room)}};
+  const ctx={online:new Set([a.id,b.id])};
+  const live={...quiz.init(),gameId:'deal',phase:'question',qIndex:2,opensAt:Date.now()-500,deadline:Date.now()+5000};
+  const submit=(p,choice)=>quiz.player(live,game,p,{type:'answer',choice},ctx);
+  assert.throws(()=>submit(a,2),/coins/);
+  room.purses[a.id]=4;
+  submit(a,2);
+  assert.throws(()=>submit(a,0),/locked/);
+  assert.equal(quiz.view(live,game,{}).result,null);
+  assert.equal(quiz.view(live,game,{player:b}).mine.choice,null);
+  assert.equal(quiz.view(live,game,{player:a}).mine.choice,2);
+  submit(b,1);
+  quiz.reveal(live,game);
+  assert.equal(room.purses[a.id],0);
+  assert.equal(State.scores()[a.id],520);
+  assert.equal(State.scores()[b.id],40);
+  assert.equal(room.dealRecap.length,1);
+  const recap=room.dealRecap[0];
+  assert.equal(recap.options[recap.answer],recap.q.includes(a.name)?"Shield":"Steal");
+});
+
+test('Crown quiz uses picks, one vote per person, history and host level',()=>{
+  const room=crownRoom(2);
+  const players=Object.values(room.players);
+  const enabled=Bank.PACK_LIST.filter(x=>x.group==='culture').map(x=>x.id);
+  const opts={enabled,hist:{},difficulty:'ramp'};
+  players[0].profile={interests:['pinoy']};
+  room.crownMemory.attempts=10;
+  const first=Crown.deck(room,players,opts);
+  assert.equal(first.questions.length,8);
+  assert.ok(first.questions.some(x=>x.pack==='pinoy'));
+  assert.ok(first.questions.every(x=>x.d<=2));
+  for(const q of first.questions) opts.hist[q.qid]=[1,Date.now()];
+  const player=players[0];
+  room.live={gameId:'g4',phase:'reveal',qIndex:0,content:first,answers:{[player.id]:{choice:0}}};
+  for(const vote of [1,1,-1]) Crown.feedback(room,player,{index:0,vote});
+  assert.equal(room.crownMemory.topics[first.questions[0].pack],1);
+  room.settings.levels={g4:'hard'};
+  opts.difficulty='hard';
+  const second=Crown.deck(room,players,opts);
+  assert.ok(second.questions.every(x=>x.d>=4&&!opts.hist[x.qid]));
+});
+
+test('final wager adjusts the ledger and never applies outside the Crown',()=>{
+  for(const [preset,choice,expected] of [['crown',0,550],['crown',1,-100],['show',1,0]]){
+    const room=crownRoom(2);
+    room.flow.preset=preset;
+    const player=Object.values(room.players)[0];
+    const game={id:'rewind',title:'Finale',mode:'individual',content:{questions:[{options:['A','B'],answer:0,kind:'rewind'}]}};
+    const live={...quiz.init(),gameId:game.id,phase:'question',qIndex:0,opensAt:Date.now(),deadline:Date.now()+60000};
+    quiz.player(live,game,player,{type:'answer',choice,wager:true},{online:new Set([player.id])});
+    assert.equal(State.scores()[player.id],expected);
+  }
 });

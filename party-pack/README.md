@@ -2,6 +2,8 @@
 
 See [the host guide](START%20HERE.txt) for a same-Wi-Fi playtest. With a source checkout run `npm ci` first. The packaged kit already includes the dependencies.
 
+- **[The Crown](https://party-pack-alpha.vercel.app/play?show=crown)** pairs room polls and voluntary clues with an eight-question quiz, three secret deals and a memory wager. Each correct early answer earns a coin, up to six. Shield costs three. Each unspent coin returns 20 points after the third deal. The finale offers +150 or −100 on each optional wager.
+- Rematches use accuracy, topic votes and seen questions in this room. Explicit host levels override adaptation. Players can save topic picks and likes locally and clear them in the next Crown profile. The quiz uses existing packs. Finale questions come from actual votes and deal choices. No external AI service is required.
 - **The Live Show** opens with optional personal clues, then Hive Mind, Who Said That?, Spot It, Quick Quiz, Green Light and Room Rewind. If nobody submits a unique clue, the show skips that round.
 - **[Culture Mix](https://party-pack-alpha.vercel.app/play?show=culture)** starts with four votes and takes a turn through ten topics, from night markets to viral hits. [Research and hosting notes](CULTURE.md).
 - **GTA Throwback** mixes local landmarks, Canadian pop culture and internet nostalgia with a live debate.

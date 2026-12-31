@@ -2,6 +2,7 @@ const S = require('./state');
 const M = require('./minis');
 
 const presets = {
+  crown: ['m2','spotlight','g4','deal','rewind'],
   show: ['m2','spotlight','m1','g4','m3','rewind'],
   social: ['m2','pitch','spotlight','m3','rewind'],
   family: ['m1','m2','m4','warp','rewind'],

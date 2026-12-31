@@ -42,6 +42,7 @@ const quiz = {
     const qs = game.content.questions || [];
     if (live.qIndex + 1 >= qs.length) { live.phase = 'final'; return; }
     live.qIndex++;
+    live.votes = {};
     const q = qs[live.qIndex];
     live.phase = 'question';
     live.answers = {};
@@ -61,6 +62,7 @@ const quiz = {
   reveal(live, game) {
     if (live.phase !== 'question') return;
     const q = game.content.questions[live.qIndex];
+    if (q.kind==='deal') return require('./crown').reveal(S.state,live,q);
     // Double points: the last question of every round is worth double (Mario Party's last-turns twist).
     const mult = live.qIndex === game.content.questions.length - 1 ? 2 : 1;
     // Hive Mind has no right answer: whichever option most people picked wins (ties all win).
@@ -74,12 +76,15 @@ const quiz = {
     for (const [pid, a] of Object.entries(live.answers)) {
       perPlayer[pid] = isRight(a.choice) ? (poll ? POLL_POINTS : speedPoints(a.at, live.opensAt, live.deadline)) * mult : 0;
     }
+    for (const [pid,a] of Object.entries(live.answers)) {
+      if (a.wager) perPlayer[pid] += isRight(a.choice) ? 150 : -100;
+    }
     const perTeam = {};
     const paid = {};
     const doubled = {};
     const reason = `${game.title} Q${live.qIndex + 1}${mult > 1 ? ' ✨ Double points' : ''}`;
     const give = (pid, amt, why) => {
-      if (!(amt > 0)) return;
+      if (!amt) return;
       const got = S.award(pid, amt, why, game.id) || 0;
       paid[pid] = (paid[pid] || 0) + got;
       if (got > amt) doubled[pid] = true;
@@ -121,6 +126,7 @@ const quiz = {
     const order = Object.entries(live.answers).sort((a, b) => a[1].at - b[1].at).map(([pid]) => pid);
     live.result = { answer, majority, double: mult > 1, counts, perPlayer, perTeam, paid, doubled, fastest, streaks: { ...live.streaks }, streakBonus,
       byChoice: q.options.map((_, i) => order.filter((pid) => live.answers[pid].choice === i)) };
+    require('./crown').learn(S.state,live,q);
     if (poll) require('./encore').remember(S.state,q,live.result);
     if (poll || q.personal || !q.kind || q.explanation) live.result.commentary = require('./show').commentary(q, live.result);
     live.result.encore = Boolean(q.personal || (poll && counts.every(Boolean) && counts[0] !== counts[1]));
@@ -141,8 +147,14 @@ const quiz = {
     if (game.mode === 'team' && !p.teamId) throw new Error('You are not on a team yet — ask the host.');
     const q = game.content.questions[live.qIndex];
     const choice = Number(a.choice);
-    if (!(choice >= 0 && choice < q.options.length)) return;
-    live.answers[p.id] = { choice, at: t };
+    if (!Number.isInteger(choice) || choice < 0 || choice >= q.options.length) return;
+    if ((a.gameId && a.gameId!==live.gameId) || (a.index != null && a.index!==live.qIndex)) throw new Error('That turn has ended.');
+    if (q.kind==='deal') {
+      if (!q.groups.some(group=>group.includes(p.id))) throw new Error('Join the next deal.');
+      if (choice===2 && !(S.state.purses[p.id]>=3)) throw new Error('Shield costs 3 coins.');
+    }
+    const wager = a.wager===true && S.state.flow.preset==='crown' && game.id==='rewind';
+    live.answers[p.id] = { choice, wager, at: t };
     if (onlineAnsweredAll(live.answers, ctx.online)) quiz.reveal(live, game);
   },
 
@@ -163,12 +175,18 @@ const quiz = {
       result: live.phase === 'reveal' ? live.result : null,
       gen: game.gen || null,
     };
+    if (v.question && q.groups) v.question.groups=q.groups;
+    if (v.question && S.state.flow.preset==='crown') {
+      v.question.topic = q.topic;
+      v.question.rate = q.pack || null;
+      v.question.wager = game.id==='rewind';
+    }
     // The row to memorise is only sent while it is on screen, and again with the answer.
     if (v.question && q.flash && (live.phase === 'reveal' || now() < live.opensAt)) v.question.flash = q.flash;
     if (viewer.player) {
       const a = live.answers[viewer.player.id];
       const order = a ? Object.values(live.answers).filter((x) => x.at < a.at).length + 1 : null;
-      v.mine = { answered: Boolean(a), choice: a ? a.choice : null, hint: live.hints[viewer.player.id] || null, order,
+      v.mine = { vote: live.votes?.[viewer.player.id], wager: a?.wager, answered: Boolean(a), choice: a ? a.choice : null, hint: live.hints[viewer.player.id] || null, order,
         points: live.result ? live.result.perPlayer[viewer.player.id] || 0 : null,
         right: Boolean(live.result && a && live.result.majority.includes(a.choice)),
         streak: (live.streaks || {})[viewer.player.id] || 0,

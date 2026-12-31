@@ -8,6 +8,7 @@
 const crypto = require('crypto');
 const QRCode = require('qrcode');
 const S = require('./state');
+const Crown = require('./crown');
 const { engines, nextDeadline: engineDeadline } = require('./games');
 const D = require('./director');
 const B = require('./bank');
@@ -216,17 +217,23 @@ function startGame(gid) {
     }
     content = { questions };
   }
+  else if (gid === 'deal') content = {questions:Crown.deals(s)};
   else if (gid === 'warp') content = {questions:Encore.warp(s)};
   else if (gid === 'pitch') content = {questions:Encore.pitch(s)};
   else if (gid === 'rewind') {
     const questions = S.shuffle(s.rewind || []).slice(0,3);
+    if (s.flow.preset==='crown' && s.dealRecap?.length) {
+      questions.splice(2,1,...S.shuffle(s.dealRecap).slice(0,Math.max(1,3-questions.length)));
+      for (const q of questions) q.time=14;
+    }
     if (!questions.length) Object.assign(game,{gen:'warp',title:'Time Warp',emoji:'⏳'});
     content = {questions:questions.length ? questions : Encore.warp(s,3)};
   }
-  else if (entry.gen === 'poll') content = { questions: Show.polls(s, s.flow.preset === 'quick' ? 3 : ['show','social','family','gta','culture'].includes(s.flow.preset) ? 4 : 7) };
+  else if (entry.gen === 'poll') content = { questions: Show.polls(s, s.flow.preset === 'quick' ? 3 : ['show','social','family','gta','culture','crown'].includes(s.flow.preset) ? 4 : 7) };
   else if (entry.gen) content = M.generate(entry.gen, levelFor(s, gid));
   else {
-    content = B.buildContent(game.bank, players, { enabled: enabledPacks(s), difficulty: levelFor(s, gid), hist: s.qHist || {}, rotate: ['culture','gta'].includes(s.flow.preset), sizes: ['show','gta'].includes(s.flow.preset) ? { quiz: 7 } : {} });
+    const options = { enabled: enabledPacks(s), difficulty: levelFor(s, gid), hist: s.qHist || {}, rotate: ['culture','gta'].includes(s.flow.preset), sizes: ['show','gta'].includes(s.flow.preset) ? { quiz: 7 } : {} };
+    content = s.flow.preset==='crown' && gid==='g4' ? Crown.deck(s,players,options) : B.buildContent(game.bank,players,options);
     const ids = B.questionIds(content);
     const hashes = players.filter((p) => !p.bot && p.emailHash).map((p) => p.emailHash);
     s.qHist = s.qHist || {};
@@ -333,7 +340,7 @@ function botDrive(state) {
       const right = Math.random() < 0.65;
       const wrong = q.options.map((_, i) => i).filter((i) => i !== q.answer);
       // Hive Mind has no right answer: bots lean a little towards the first option.
-      const choice = q.kind === 'poll' ? (Math.random() < 0.6 ? 0 : 1) : right ? q.answer : wrong[Math.floor(rnd(0, wrong.length))];
+      const choice = q.kind==='deal' ? Math.floor(Math.random()*2) : q.kind === 'poll' ? (Math.random() < 0.6 ? 0 : 1) : right ? q.answer : wrong[Math.floor(rnd(0, wrong.length))];
       try { eng.player(live, game, b, { type: 'answer', choice }, { online: ONLINE }); } catch { /* too late */ }
     });
   };
@@ -401,6 +408,7 @@ function playerAction(p, a) {
       }
       return;
     }
+    case 'rateTopic': return Crown.feedback(s,p,a);
     case 'game': {
       if (!s.live || f.paused) throw new Error('Hang on — nothing to answer right now.');
       const game = playGame(gameById(s.live.gameId));
@@ -427,7 +435,9 @@ function playerAction(p, a) {
       const fresh = freshRoom(s.code);
       for (const key of ['games','ledger','rankSnapshots','stats','personalUsed','pending','teams','tv','feed']) s[key] = fresh[key];
       if (f.originalOrder) { f.order = f.originalOrder; delete f.originalOrder; }
-      if (!s.keepClues && ['show','social'].includes(f.preset)) Encore.shuffleClues(s);
+      delete s.dealRecap;
+      delete s.purses;
+      if (!s.keepClues && ['show','social','crown'].includes(f.preset)) Encore.shuffleClues(s);
       delete s.rewind;
       delete s.awardsFrozen;
       delete s.recorded;
@@ -442,10 +452,10 @@ function playerAction(p, a) {
     case 'preset': {
       hostOnly();
       if (f.stage !== 'lobby' || !Object.hasOwn(Show.presets, a.id)) return;
-      if (['gta','culture'].includes(a.id)) {
+      if (['gta','culture','crown'].includes(a.id)) {
         if (f.preset !== a.id) {
           f.previousPacks ??= [...enabledPacks(s)];
-          s.settings.packs = a.id === 'culture'
+          s.settings.packs = a.id === 'crown' ? [...new Set([...f.previousPacks,...B.PACK_LIST.filter(x=>x.group==='culture').map(x=>x.id)])] : a.id === 'culture'
             ? B.PACK_LIST.filter(p => p.group === 'culture').map(p => p.id)
             : ['six','gtaLife','webthrowback','canada-slang','canada-food','canada-pop','hockey','homeCrowd','nextStop','afterSchool'];
         }
@@ -539,9 +549,10 @@ function playerAction(p, a) {
       if (people.length < 2) throw new Error('You need at least 2 players.');
       const waiting = people.filter((x) => !x.bot && x.id !== p.id && !f.ready[x.id]);
       if (waiting.length) throw new Error(`Waiting on ${waiting.map((x) => x.name).join(', ')} to tap Ready.`);
+      if (f.preset==='crown') Crown.start(s);
       if (['gta','culture'].includes(f.preset) || !f.order.some(id => gameById(id).bank || id === 'spotlight')) { D.nextGame(s, ctx()); return; }
       f.stage = 'profile';
-      f.until = Date.now() + (['show','social'].includes(f.preset) ? 45000 : D.PROFILE_MS);
+      f.until = Date.now() + (['show','social','crown'].includes(f.preset) ? 45000 : D.PROFILE_MS);
       s.tv.view = 'lobby';
       return;
     }
@@ -582,6 +593,7 @@ function flowView() {
   const s = st();
   const f = D.flow(s);
   return {
+    crown: f.preset==='crown' ? {matches:s.crownMemory?.matches || 0,last:s.crownMemory?.lastDeal || ''} : null,
     preset: f.preset, stage: f.stage, order: f.order, idx: f.idx, until: f.until, paused: Boolean(f.paused),
     ready: Object.keys(f.ready).filter((id) => f.ready[id]),
     profiled: Object.values(s.players).filter((p) => p.profile).map((p) => p.id),
@@ -619,7 +631,7 @@ function viewFor(role, tok, tvSecret) {
       ...baseFor(), role: 'player',
       me: {
         id: p.id, name: p.name, avatar: p.avatar, color: p.color, teamId: p.teamId, score: sc[p.id], rank: me ? me.rank : null,
-        host: isHost(p), pin: p.pin, profiled: Boolean(p.profile),
+        coins: s.purses?.[p.id], host: isHost(p), pin: p.pin, profiled: Boolean(p.profile),
         powerups: p.powerups.map((x) => ({ ...x, ...S.POWERUPS[x.type] })),
         history: s.ledger.filter((e) => e.playerId === p.id).slice(-10).reverse(),
         stats: S.stat(p.id),

@@ -325,3 +325,18 @@ body.hook-screen .hook-judge > * { text-shadow: 0 .12rem .6rem rgba(0, 0, 0, .8)
 @media (prefers-reduced-motion:no-preference) {
   .close-call { animation:rise-in .6s 2s both; }
 }
+
+.treaty{margin:auto;width:93%;text-align:center;color:#fff;padding:2vh 3vw;background:radial-gradient(ellipse at top,#593866,#181330 76%);border:1px solid #ffd57566;border-radius:3vh}
+.treaty small{letter-spacing:.18em;color:#ffde8a;font-size:2vh;text-transform:uppercase}
+.treaty h2{font-size:4.5vh;margin:1vh 0}
+.treaty p{font-size:2.4vh;margin:1vh}
+.tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(29%,1fr));gap:1vh;margin:2vh auto;max-width:79vw}
+.tables section{background:#ffffff12;border:1px solid #ffffff30;border-radius:1.8vh;padding:1vh}
+.tables section:only-child{width:48vw;margin:auto}
+.tables section div{display:flex;align-items:center;justify-content:space-between;gap:1vw;padding:.6vh;font-size:2.6vh}
+.tables span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tables b{color:#ffe09a;white-space:nowrap}
+@media(prefers-reduced-motion:no-preference){
+.unseal section{animation:seal .52s calc(var(--n)*.12s) both}
+@keyframes seal{from{opacity:0;transform:perspective(600px) rotateX(-70deg) scale(.93)}to{opacity:1;transform:none}}
+}

@@ -411,6 +411,7 @@
     return `<div class="lockins">${S.players.filter((p) => p.online || on.has(p.id)).map((p) => `<div class="lk ${on.has(p.id) ? 'on' : ''}">${av(p)}<small>${esc(p.name)}</small></div>`).join('')}</div>`;
   };
   const QUIZ_INTRO = {
+    deal:['Make a promise. Then decide in secret.', ['🤝 Split together','🐍 One thief can win','🛡️ A shield blocks theft']],
     pitch: ['Pick a side and sell it out loud. Then everyone votes.', ['15 seconds to pitch', 'Majority scores']],
     warp: ['Which happened first?', ['Pick the earlier event', 'Both years revealed']],
     rewind: ['How did this room vote earlier?', ['Remember the winner', 'Ties count too']],
@@ -423,6 +424,7 @@
 
   function quizScene(L) {
     if (L.phase === 'intro') {
+      if (S.flow.crown && L.gameId==='rewind') return [intro(L,'How well do you remember tonight?', ['Votes & deals','Optional wager','+150 right · −100 wrong']),'q-intro'];
       const [sub, rules] = QUIZ_INTRO[L.gen] || ['Answer on your phone — match the colour and the shape!', [`${L.total} questions`, L.mode === 'team' ? '👥 Teams score their average' : '⚡ Faster = more points', '🔥 3 in a row = streak bonus']];
       return [intro(L, sub, rules), 'q-intro'];
     }
@@ -433,8 +435,19 @@
     at(L.opensAt);
     const head = `<div class="ghead"><span class="pill">${L.qIndex + 1} <small>of ${L.total}</small></span>${L.doubleDiya ? '<span class="pill accent">Double points ×2</span>' : ''}${q && q.personal ? '<span class="pill accent">About our guests</span>' : ''}
       <span class="grow"></span>${L.phase === 'question' && !waiting ? ring(L.deadline, L.opensAt) : ''}</div>`;
+    if (q.kind==='deal') {
+      const reveal=!!L.result;
+      const groups=q.groups.map((ids,i)=>`<section style="--n:${i}">${ids.map(id=>{
+        const p=player(id), r=L.result?.rows[i].find(x=>x.id===id);
+        return `<div><span>${esc(p?.avatar||'')} ${esc(p?.name||'Guest')}</span><b>${reveal?(q.options[r.choice]||'Pass')+' +'+r.points:L.answeredIds.includes(id)?'🔒':'…'}</b></div>`;
+      }).join('')}</section>`).join('');
+      return [`<div class="gframe">${head}<div class="treaty"><small>👑 TRUST ISSUES · ${esc(q.q)}</small>
+        <h2>${reveal?esc(L.result.commentary):'Who keeps their word?'}</h2>
+        <div class="tables ${reveal?'unseal':''}">${groups}</div>
+        <p>${reveal?(L.doubleDiya?'Saved coins cashed out at 20 points each.':'The next deal is coming.'):'Split together · A lone thief wins · A shield stops theft'}</p></div></div>`,'deal-'+L.qIndex+'-'+L.phase];
+    }
     const showClue = q.clue && !(waiting && L.gen === 'math');
-    const qcard = q.kind === 'spot' ? '' : `<div class="qcard">${showClue ? `<div class="clue">${esc(q.clue)}</div>` : ''}${q.clue && /^guess the movie!?$/i.test(String(q.q).trim()) ? '' : `<div class="q">${esc(q.q)}</div>`}</div>`;
+    const qcard = q.kind === 'spot' ? '' : `<div class="qcard">${q.topic?`<div class="eyebrow">${esc(q.topic)}</div>`:''}${showClue ? `<div class="clue">${esc(q.clue)}</div>` : ''}${q.clue && /^guess the movie!?$/i.test(String(q.q).trim()) ? '' : `<div class="q">${esc(q.q)}</div>`}</div>`;
     const spot = (answer) => `<div class="spot-wrap"><div class="spot-grid" style="--cols:${q.cols}">${q.options.map((o, i) => `<span class="${answer === i ? 'hit' : ''}" style="--i:${i}">${esc(o)}</span>`).join('')}</div></div>`;
     const flashRow = (still) => { const per = (L.opensAt - L.flashAt - 500) / q.flash.length; return `<div class="flash-row ${still ? 'still' : ''}">${q.flash.map((e, i) => `<span style="animation-delay:${still ? 0 : Math.round(L.flashAt + i * per - App.now())}ms">${esc(e)}</span>`).join('')}</div>`; };
 

@@ -30,8 +30,10 @@ module.exports = async function smoke(store) {
     passed.push('broadcast');
     const act = (token,type,data={})=>request('act',{room,token,action:{type,...data}});
     await act(guest.token,'ready');
-    await act(host.token,'preset',{id:'quick'});
+    await act(host.token,'preset',{id:'crown'});
     await act(host.token,'start');
+    await act(host.token,'profile',{interests:['pinoy']});
+    await act(guest.token,'profile');
     const player = await view(guest.token);
     const tv = await request('view',{room,role:'tv',tvSecret:first.tvSecret});
     if (player.live?.gen !== 'poll' || tv.live?.gen !== 'poll') throw new Error('game mismatch');
@@ -44,7 +46,8 @@ module.exports = async function smoke(store) {
     await Promise.all([host,guest].map(p=>act(p.token,'game',{action:{type:'answer',choice:0}})));
     const result = await view(guest.token);
     if (result.live?.phase !== 'reveal' || result.me.score < 1) throw new Error('scoring failed');
-    passed.push('two answers and score');
+    if (result.me.coins !== 3) throw new Error('coin reward failed');
+    passed.push('two answers, score and Crown coins');
     return {ok:true,passed};
   } catch (err) {
     return {ok:false,passed,reason:process.env.VERCEL_ENV === 'preview' ? err.message.slice(0,70) : 'Check failed'};
