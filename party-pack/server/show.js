@@ -2,12 +2,12 @@ const S = require('./state');
 const M = require('./minis');
 
 const presets = {
-  crown: ['m2','spotlight','g4','deal','rewind'],
-  show: ['m2','spotlight','m1','g4','m3','rewind'],
-  social: ['m2','pitch','spotlight','m3','rewind'],
-  family: ['m1','m2','m4','warp','rewind'],
-  culture: ['m2','g4','warp','rewind'],
-  gta: ['m2','g4','pitch','m3','rewind'],
+  crown: ['m2','spotlight','g4','deal','rush'],
+  show: ['m2','spotlight','m1','g4','m3','rush'],
+  social: ['m2','pitch','spotlight','m3','rush'],
+  family: ['m1','m2','m4','warp','rush'],
+  culture: ['m2','g4','warp','rush'],
+  gta: ['m2','g4','pitch','m3','rush'],
   quick: ['m2', 'm3', 'm1'],
   classic: ['g1', 'g4', 'g3', 'g5', 'g2'],
 };
@@ -63,15 +63,20 @@ function polls(room, n) {
 function spotlight(room, prompts) {
   const questions = [];
   const players = Object.values(room.players);
-  const queues = S.shuffle(players).map(p => S.shuffle(prompts).flatMap(prompt => {
-    const value = p.answers?.[prompt.id]?.trim();
-    if (!value || players.some(x => x !== p && x.answers?.[prompt.id]?.trim().toLowerCase() === value.toLowerCase())) return [];
-    const others = S.shuffle(players.filter(x => x !== p)).slice(0, 3);
-    const options = S.shuffle([p, ...others]).map(x => x.name);
-    return [{ q: prompt.text + ' — “' + value + '”', options, answer: options.indexOf(p.name), personal: true, time: 15 }];
-  }));
-  while (questions.length < 5 && queues.some(queue => queue.length)) {
-    for (const queue of queues) if (queue.length && questions.length < 5) questions.push(queue.pop());
+  const featured = new Set();
+  const order = S.shuffle(players);
+  for (const prompt of S.shuffle(prompts)) {
+    if (questions.length===4) break;
+    const p = order.find(player=>{
+      const value=player.answers?.[prompt.id]?.trim();
+      return !featured.has(player.id) && value && !players.some(other=>other!==player &&
+        (other.name===player.name || other.answers?.[prompt.id]?.trim().toLowerCase()===value.toLowerCase()));
+    });
+    if (!p) continue;
+    const options=S.shuffle([p,...S.shuffle(players.filter(x=>x!==p)).slice(0,3)]).map(x=>x.name);
+    if (options.length<2) continue;
+    questions.push({q:prompt.text+' — “'+p.answers[prompt.id].trim()+'”',options,answer:options.indexOf(p.name),personal:true,time:12});
+    featured.add(p.id);
   }
   return questions;
 }

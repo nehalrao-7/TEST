@@ -340,3 +340,4 @@ body.hook-screen .hook-judge > * { text-shadow: 0 .12rem .6rem rgba(0, 0, 0, .8)
 .unseal section{animation:seal .52s calc(var(--n)*.12s) both}
 @keyframes seal{from{opacity:0;transform:perspective(600px) rotateX(-70deg) scale(.93)}to{opacity:1;transform:none}}
 }
+.qcard .clue.picture-row{font-size:3rem;letter-spacing:0;overflow-wrap:anywhere}

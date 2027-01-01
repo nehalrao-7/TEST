@@ -90,7 +90,7 @@ const Director = require('../server/director');
 
 test('each preset points to distinct, playable games', () => {
   const games = new Set(Director.CATALOG.map(g=>g.id));
-  assert.equal(games.size,15);
+  assert.equal(games.size,16);
   for (const order of Object.values(Show.presets)) {
     assert.equal(new Set(order).size,order.length);
     assert.ok(order.every(id=>games.has(id)));

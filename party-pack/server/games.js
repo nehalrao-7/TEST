@@ -31,8 +31,19 @@ function showOpen(countdownMs = 2800) {
   const blocking = ann && ann.style !== 'lower' && ann.until > now();
   return (blocking ? ann.until + 400 : now()) + countdownMs;
 }
-const publicQ = (q) => ({ q: q.q, options: q.options, clue: q.clue || null, image: q.image || null, time: q.time || 20, personal: Boolean(q.personal), kind: q.kind || null, cols: q.cols || null });
+const publicQ = (q) => ({ q: q.q, topic:q.topic, options: q.options, clue: q.clue || null, image: q.image || null, time: q.time || 20, personal: Boolean(q.personal), kind: q.kind || null, cols: q.cols || null });
 const POLL_POINTS = 150;
+
+// Record only stock IDs that actually opened. Never store personal clues here.
+function opened(q) {
+  if (!q?.qid) return;
+  const s=S.state;
+  (s.playedCards ||= []).push(q.qid);
+  const hashes=Object.values(s.players).filter(p=>!p.bot && p.emailHash).map(p=>p.emailHash);
+  const hist=s.qHist ||= {};
+  hist[q.qid]=[(hist[q.qid]?.[0] || 0)+Math.max(1,hashes.length),now()];
+  if (hashes.length) (s.qHistPending ||= []).push({hashes,ids:[q.qid]});
+}
 
 // ======================= QUIZ (Kahoot / Guess the Movie) =======================
 const quiz = {
@@ -44,6 +55,7 @@ const quiz = {
     live.qIndex++;
     live.votes = {};
     const q = qs[live.qIndex];
+    opened(q);
     live.phase = 'question';
     live.answers = {};
     live.hints = {};
@@ -73,10 +85,17 @@ const quiz = {
     const answer = poll ? (majority.length === 1 ? majority[0] : -1) : q.answer;
     const isRight = (choice) => majority.includes(choice);
     const perPlayer = {};
+    const boost = {};
+    const scores = game.id==='rush' ? S.scores() : null;
+    const lead = scores ? Math.max(0,...Object.values(scores)) : 0;
     for (const [pid, a] of Object.entries(live.answers)) {
       perPlayer[pid] = isRight(a.choice) ? (poll ? POLL_POINTS : speedPoints(a.at, live.opensAt, live.deadline)) * mult : 0;
     }
     for (const [pid,a] of Object.entries(live.answers)) {
+      if (scores && isRight(a.choice) && lead-scores[pid]>=400) {
+        boost[pid]=100;
+        perPlayer[pid]+=100;
+      }
       if (a.wager) perPlayer[pid] += isRight(a.choice) ? 150 : -100;
     }
     const perTeam = {};
@@ -124,7 +143,7 @@ const quiz = {
     }
     if (fastest[0]) S.stat(fastest[0].id).fastest++;
     const order = Object.entries(live.answers).sort((a, b) => a[1].at - b[1].at).map(([pid]) => pid);
-    live.result = { answer, majority, double: mult > 1, counts, perPlayer, perTeam, paid, doubled, fastest, streaks: { ...live.streaks }, streakBonus,
+    live.result = { boost, answer, majority, double: mult > 1, counts, perPlayer, perTeam, paid, doubled, fastest, streaks: { ...live.streaks }, streakBonus,
       byChoice: q.options.map((_, i) => order.filter((pid) => live.answers[pid].choice === i)) };
     require('./crown').learn(S.state,live,q);
     if (poll) require('./encore').remember(S.state,q,live.result);
@@ -153,7 +172,7 @@ const quiz = {
       if (!q.groups.some(group=>group.includes(p.id))) throw new Error('Join the next deal.');
       if (choice===2 && !(S.state.purses[p.id]>=3)) throw new Error('Shield costs 3 coins.');
     }
-    const wager = a.wager===true && S.state.flow.preset==='crown' && game.id==='rewind';
+    const wager = a.wager===true && S.state.flow.preset==='crown' && (game.id==='rewind' || (game.id==='rush' && live.qIndex===game.content.questions.length-1));
     live.answers[p.id] = { choice, wager, at: t };
     if (onlineAnsweredAll(live.answers, ctx.online)) quiz.reveal(live, game);
   },
@@ -179,14 +198,14 @@ const quiz = {
     if (v.question && S.state.flow.preset==='crown') {
       v.question.topic = q.topic;
       v.question.rate = q.pack || null;
-      v.question.wager = game.id==='rewind';
+      v.question.wager = game.id==='rewind' || (game.id==='rush' && live.qIndex===qs.length-1);
     }
     // The row to memorise is only sent while it is on screen, and again with the answer.
     if (v.question && q.flash && (live.phase === 'reveal' || now() < live.opensAt)) v.question.flash = q.flash;
     if (viewer.player) {
       const a = live.answers[viewer.player.id];
       const order = a ? Object.values(live.answers).filter((x) => x.at < a.at).length + 1 : null;
-      v.mine = { vote: live.votes?.[viewer.player.id], wager: a?.wager, answered: Boolean(a), choice: a ? a.choice : null, hint: live.hints[viewer.player.id] || null, order,
+      v.mine = { comeback: game.id==='rush' && live.phase==='question' && S.ranking()[0].score-S.scores()[viewer.player.id]>=400, vote: live.votes?.[viewer.player.id], wager: a?.wager, answered: Boolean(a), choice: a ? a.choice : null, hint: live.hints[viewer.player.id] || null, order,
         points: live.result ? live.result.perPlayer[viewer.player.id] || 0 : null,
         right: Boolean(live.result && a && live.result.majority.includes(a.choice)),
         streak: (live.streaks || {})[viewer.player.id] || 0,
@@ -227,6 +246,7 @@ const jeopardy = {
     const k = `${c}-${i}`;
     const cat = game.content.categories[c];
     if (!cat || !cat.clues[i] || live.used[k]) return;
+    opened(cat.clues[i]);
     live.phase = 'clue';
     live.cur = { c: Number(c), i: Number(i) };
     live.active = jeopardy.at(live, game);
@@ -369,6 +389,7 @@ const kbc = {
         const n = (live.qIndex == null ? -1 : live.qIndex) + 1;
         if (n >= qs.length) { live.phase = 'done'; live.result = null; return; }
         const q = qs[n];
+        opened(q);
         const opensAt = showOpen(1800 / SPEED);
         live.qIndex = n;
         live.answers = {};

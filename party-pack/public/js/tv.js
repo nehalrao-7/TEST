@@ -159,18 +159,31 @@
   }
   function showGate(msg) {
     document.body.classList.add('tv-gate');
-    $('stage').innerHTML = `<div class="gate">${App.mark(110)}<h1>Open the TV</h1><p>Tap TV in the phone lobby to find your room and private TV key.</p>
-      <form id="pair"><input aria-label="Room code" id="pairRoom" placeholder="Room" maxlength="4" required>
-        <input aria-label="TV key" id="pairKey" placeholder="TV key" maxlength="16" required autocomplete="off">
-        <button class="btn">Join show</button></form>
-      <p class="fine">Dance videos play from YouTube. Fonts load from Google. Cloudflare syncs live rooms.</p>
+    $('stage').innerHTML = `<div class="gate">${App.mark(90)}<h1>Join the big screen</h1>
+      <p>Type the room code from the host’s phone.</p>
+      <form id="pair"><input aria-label="Room code" id="pairRoom" placeholder="ABCD" maxlength="4" required autocomplete="off">
+        <button class="btn">Connect TV</button></form>
+      <p class="fine">The host confirms on their phone and plays along.</p>
+      <details><summary>Use a private TV key instead</summary><input aria-label="TV key" id="pairKey" placeholder="TV key" maxlength="16" form="pair" autocomplete="off"></details>
       ${msg ? `<p class="gate-err">${esc(msg)}</p>` : ''}</div>`;
-    $('pair').onsubmit = event => {
+    $('pair').onsubmit = async event => {
       event.preventDefault();
       const code = App.canonRoom($('pairRoom').value);
       const key = $('pairKey').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
-      if (!code || key.length !== 12) { App.toast('Enter the four-character room and 12-character TV key.'); return; }
-      location.replace('/tv?room='+code+'#tv='+key);
+      if (!code || (key && key.length!==12)) return App.toast('Check the room code and optional key.');
+      if (key) return location.replace('/tv?room='+code+'#tv='+key);
+      $('pair').querySelector('button').disabled=true;
+      try {
+        const {pin,ticket}=await App.post('/api/tv/pair',{room:code});
+        $('stage').innerHTML=`<div class="gate"><p>Room ${esc(code)} · Confirm this number on the host phone</p>
+          <h1 style="letter-spacing:.18em;font-size:7rem">${esc(pin)}</h1><p>Waiting for approval…</p></div>`;
+        for (let i=0;i<32;i++) {
+          await new Promise(resolve=>setTimeout(resolve,1600));
+          const reply=await App.post('/api/tv/pair',{room:code,ticket});
+          if (reply.tvSecret) return location.replace('/tv?room='+code+'#tv='+encodeURIComponent(reply.tvSecret));
+        }
+        showGate('Pairing timed out. Try again.');
+      } catch(err) { showGate(err.message); }
     };
   }
   function bootTv() {
@@ -305,7 +318,7 @@
       <div class="lobby-hero">
         <div class="broadcast">● ON AIR</div>
         <h1>${esc(S.eventName || 'Party Pack')}</h1>
-        <p class="sub">${profiling ? 'Add a clue or skip on your phone.' : 'Scan to join, or enter the code on your phone.'}</p>
+        <p class="sub">${profiling ? 'Make your picks or skip on your phone.' : 'Scan to join, or enter the code on your phone.'}</p>
         <div class="join-box">
           <img src="/api/qr.svg?u=${encodeURIComponent(url)}" alt="QR code to join" />
           <div><div class="eyebrow">Room code</div><div class="room-code">${esc(S.code || '').split('').map((c, i) => `<span style="--i:${i}">${c}</span>`).join('')}</div><div class="where">${esc(location.host)}</div></div>
@@ -411,6 +424,7 @@
     return `<div class="lockins">${S.players.filter((p) => p.online || on.has(p.id)).map((p) => `<div class="lk ${on.has(p.id) ? 'on' : ''}">${av(p)}<small>${esc(p.name)}</small></div>`).join('')}</div>`;
   };
   const QUIZ_INTRO = {
+    rush:['Anyone can take the sprint title.', ['3 fresh challenges','400+ behind? +100 per hit','Double finale']],
     deal:['Make a promise. Then decide in secret.', ['🤝 Split together','🐍 One thief can win','🛡️ A shield blocks theft']],
     pitch: ['Pick a side and sell it out loud. Then everyone votes.', ['15 seconds to pitch', 'Majority scores']],
     warp: ['Which happened first?', ['Pick the earlier event', 'Both years revealed']],
@@ -426,7 +440,7 @@
     if (L.phase === 'intro') {
       if (S.flow.crown && L.gameId==='rewind') return [intro(L,'How well do you remember tonight?', ['Votes & deals','Optional wager','+150 right · −100 wrong']),'q-intro'];
       const [sub, rules] = QUIZ_INTRO[L.gen] || ['Answer on your phone — match the colour and the shape!', [`${L.total} questions`, L.mode === 'team' ? '👥 Teams score their average' : '⚡ Faster = more points', '🔥 3 in a row = streak bonus']];
-      return [intro(L, sub, rules), 'q-intro'];
+      return [intro(L, L.reason || sub, rules), 'q-intro'];
     }
     if (L.phase === 'final') return [intro({ ...L, emoji: '🎆' }, 'Round complete! The standings are coming up…'), 'q-final'];
     const q = L.question;
@@ -447,7 +461,7 @@
         <p>${reveal?(L.doubleDiya?'Saved coins cashed out at 20 points each.':'The next deal is coming.'):'Split together · A lone thief wins · A shield stops theft'}</p></div></div>`,'deal-'+L.qIndex+'-'+L.phase];
     }
     const showClue = q.clue && !(waiting && L.gen === 'math');
-    const qcard = q.kind === 'spot' ? '' : `<div class="qcard">${q.topic?`<div class="eyebrow">${esc(q.topic)}</div>`:''}${showClue ? `<div class="clue">${esc(q.clue)}</div>` : ''}${q.clue && /^guess the movie!?$/i.test(String(q.q).trim()) ? '' : `<div class="q">${esc(q.q)}</div>`}</div>`;
+    const qcard = q.kind === 'spot' ? '' : `<div class="qcard">${q.topic?`<div class="eyebrow">${esc(q.topic)}</div>`:''}${showClue ? `<div class="clue ${q.kind==='visual'?'picture-row':''}">${esc(q.clue)}</div>` : ''}${q.clue && /^guess the movie!?$/i.test(String(q.q).trim()) ? '' : `<div class="q">${esc(q.q)}</div>`}</div>`;
     const spot = (answer) => `<div class="spot-wrap"><div class="spot-grid" style="--cols:${q.cols}">${q.options.map((o, i) => `<span class="${answer === i ? 'hit' : ''}" style="--i:${i}">${esc(o)}</span>`).join('')}</div></div>`;
     const flashRow = (still) => { const per = (L.opensAt - L.flashAt - 500) / q.flash.length; return `<div class="flash-row ${still ? 'still' : ''}">${q.flash.map((e, i) => `<span style="animation-delay:${still ? 0 : Math.round(L.flashAt + i * per - App.now())}ms">${esc(e)}</span>`).join('')}</div>`; };
 

@@ -169,8 +169,8 @@ function buildPool(state) {
 
 // Choose k items, preferring a tag, spreading across guests and avoiding repeats tonight.
 function pick(pool, k, { preferTags = [], kinds = ['who', 'what'], used = new Set() } = {}) {
-  let cands = shuffle(pool.filter((i) => kinds.includes(i.kind) && !used.has(`${i.promptId}:${i.about}`)));
-  if (cands.length < k) cands = cands.concat(shuffle(pool.filter((i) => kinds.includes(i.kind) && !cands.includes(i))));
+  let cands = shuffle(pool.filter((i) => kinds.includes(i.kind) && !used.has(i.promptId)));
+
   cands.sort((a, b) => (preferTags.includes(b.tag) ? 1 : 0) - (preferTags.includes(a.tag) ? 1 : 0));
   const chosen = [];
   const perGuest = {};
@@ -179,7 +179,7 @@ function pick(pool, k, { preferTags = [], kinds = ['who', 'what'], used = new Se
   for (let cap = 1; chosen.length < k && cap <= 10; cap++) {
     for (const it of cands) {
       if (chosen.length >= k) break;
-      const key = `${it.promptId}:${it.about}`;
+      const key = it.promptId;
       if (seen.has(key) || (perGuest[it.about] || 0) >= cap) continue;
       chosen.push(it);
       seen.add(key);
@@ -201,7 +201,7 @@ function personalize(game, state) {
   const pool = buildPool(state);
   if (!pool.length) return { content, count: 0 };
   const used = new Set(state.personalUsed || []);
-  const mark = (items) => items.forEach((i) => used.add(`${i.promptId}:${i.about}`));
+  const mark = (items) => items.forEach((i) => used.add(i.promptId));
   const preferTags = /movie|film|bollywood/i.test(game.title) ? ['movie'] : /song|music|dance|hook|garba/i.test(game.title) ? ['music', 'garba'] : [];
   let count = 0;
 
@@ -230,9 +230,9 @@ function personalize(game, state) {
     const levels = spread(ladder.length, countFor(ladder.length, pct)).filter((l) => l > 0);
     for (const l of levels) {
       // Several per level so the room gets a mix, and nobody is the only subject.
-      const items = pick(pool, 3, { used });
+      const items = pick(pool, 1, { used });
       if (!items.length) continue;
-      ladder[l].questions = [...items.map((it) => toMCQ(it)), ...ladder[l].questions];
+      ladder[l].questions = items.map((it) => toMCQ(it));
       ladder[l].personal = true;
       mark(items);
       count += 1;

@@ -9,10 +9,10 @@ const { engines } = require('./games');
 
 const now = () => Date.now();
 const { SPEED } = require('./games');
-const INTRO_MS = 6000 / SPEED;     // title card before the first question
-const REVEAL_MS = 5500 / SPEED;    // how long the answer stays up
-const FINAL_MS = 3500 / SPEED;     // "round complete" card
-const STANDINGS_MS = 10000 / SPEED;
+const INTRO_MS = 4000 / SPEED;     // title card before the first question
+const REVEAL_MS = 3600 / SPEED;    // how long the answer stays up
+const FINAL_MS = 1300 / SPEED;     // "round complete" card
+const STANDINGS_MS = 6500 / SPEED;
 const PROFILE_MS = 120000;         // most people finish in under a minute
 const AWARD_MS = 7000 / SPEED;
 const REFLEX_REVEAL_MS = 4500 / SPEED;
@@ -21,6 +21,7 @@ const REFLEX_REVEAL_MS = 4500 / SPEED;
 // Games with a `bank` draw questions from the packs; games with a `gen` are mini games made
 // fresh each time (server/minis.js) and work in any language. `mins` is a rough length.
 const CATALOG = [
+  { id:'rush', type:'quiz', gen:'rush', title:'Photo Finish', emoji:'🏁', mode:'individual', mini:true, mins:1, blurb:'Three fresh challenges with a separate sprint champion' },
   { id:'deal', type:'quiz', gen:'deal', title:'Trust Issues', emoji:'🤝', mode:'individual', mini:true, mins:2, blurb:'Make a pact, steal the prize or spend coins on protection' },
   { id:'warp', type:'quiz', gen:'warp', title:'Time Warp', emoji:'⏳', mode:'individual', mini:true, mins:2, blurb:'Pick the event that happened first' },
   { id:'pitch', type:'quiz', gen:'pitch', title:'Sell It!', emoji:'📣', mode:'individual', mini:true, mins:2, blurb:'Argue for an absurd idea, then vote' },
@@ -111,7 +112,7 @@ function driveGame(state, ctx) {
   if (game.type === 'quiz') {
     if (live.phase === 'intro' && later(INTRO_MS)) { done(); eng.host(live, game, { type: 'next' }, ctx); }
     else if (live.phase === 'question' && t > live.deadline + 300) eng.reveal(live, game);
-    else if (live.phase === 'reveal' && later(live.result?.encore ? 9500 / SPEED : REVEAL_MS)) { done(); eng.host(live, game, { type: 'next' }, ctx); }
+    else if (live.phase === 'reveal' && later(live.result?.encore ? 6200 / SPEED : REVEAL_MS)) { done(); eng.host(live, game, { type: 'next' }, ctx); }
     else if (live.phase === 'final' && later(FINAL_MS)) { done(); ctx.endGame(); }
   } else if (game.type === 'kbc') {
     if (live.phase === 'idle' && later(INTRO_MS)) { done(); eng.host(live, game, { type: 'next' }); }

@@ -68,10 +68,11 @@
   function pastTable(H, now) {
     if (!H.enabled) return '<div class="note">History isn’t available: the database login can’t create the <code>history</code> table. Run <code>migrations/003_history.sql</code> once (replace <code>ppk</code> with your table prefix) and it starts filling in.</div>';
     if (!H.recent.length) return '<div class="empty">No finished parties yet. Each one appears here when it reaches the podium, or when an unfinished room expires.</div>';
-    return `<div class="scroll"><table class="tbl"><thead><tr><th>Ended</th><th>Room</th><th class="num">Players</th><th>Games</th><th>Theme</th><th class="num">Length</th><th>Result</th></tr></thead><tbody>${H.recent.map((r) => `<tr>
+    return `<div class="scroll"><table class="tbl"><thead><tr><th>Ended</th><th>Room</th><th class="num">Players</th><th>Games</th><th>Quiz cards</th><th>Theme</th><th class="num">Length</th><th>Result</th></tr></thead><tbody>${H.recent.map((r) => `<tr>
       <td class="muted" title="${esc(new Date(r.endedAt).toLocaleString())}">${ago(r.endedAt, now)}</td><td class="code">${esc(r.code)}</td>
       <td class="num">${r.humans}${r.bots ? `<span class="muted"> +${r.bots} 🤖</span>` : ''}</td>
       <td><div class="chips">${r.games.map((g) => `<span>${esc(gameLabel(g, H))}</span>`).join('') || '<span class="muted">none</span>'}</div></td>
+      <td>${r.cards==null?'—':`${num(r.cards)} shown · ${num(r.repeats)} repeats<br>${esc((r.packs||[]).join(', '))}`}</td>
       <td>${esc(THEMES[r.theme] || r.theme)}</td><td class="num">${mins(r.endedAt - r.createdAt)}</td>
       <td>${r.finished ? '<span class="ok">✓ Finished</span>' : '<span class="no">Left early</span>'}</td></tr>`).join('')}</tbody></table></div>`;
   }

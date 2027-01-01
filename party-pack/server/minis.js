@@ -183,10 +183,25 @@ function poll() {
   return S.shuffle(POLLS).slice(0, 7).map(([q, a, b]) => ({ kind: 'poll', q, options: [a, b], time: 12 }));
 }
 
+// No reference knowledge needed. Each visual break mixes different mechanics.
+function visualBreak() {
+  const icons = S.shuffle(THINGS).slice(0,4);
+  const row = S.shuffle([0,1,2,3].flatMap(i=>Array(i+1).fill(icons[i]))).join('');
+  const most = int(0,1);
+  const frequency = {q:most?'Which appears most often?':'Which appears just once?',clue:row,
+    options:icons,answer:most?3:0,kind:'visual',time:11};
+  const symbols=S.shuffle(THINGS).slice(0,4);
+  const index=int(1,3);
+  const missing={q:'Complete the pattern',clue:[...symbols,...symbols.map((x,i)=>i===index?'❔':x)].join(''),
+    options:symbols,answer:index,kind:'visual',time:10};
+  const puzzle=pick([missing,frequency]);
+  return S.shuffle([puzzle,spot('medium')[0],flash('medium')[0]]);
+}
+
 const GENERATORS = { spot, flash, math, poll };
 function generate(gen, difficulty = 'ramp') {
   const fn = GENERATORS[gen];
   return fn ? { questions: fn(difficulty) } : null;
 }
 
-module.exports = { generate, GENERATORS, POLLS };
+module.exports = { visualBreak, generate, GENERATORS, POLLS };

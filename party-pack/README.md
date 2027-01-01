@@ -1,23 +1,28 @@
 # 🎉 Party Pack — self-running party games
 
+**Fast setup** — Create a room on a phone. On a TV browser or a laptop connected to the TV, open /tv and enter the four-character room code. Confirm the TV number on the host phone. Leave the TV on the public display and play on the phone. Start once everyone has joined, even if someone missed Ready.
+
+Before trivia, each person can vote on host-enabled topics. More than half of human voters must pick a pack. With no votes the host choices stand. A split vote or an exhausted pool triggers a visual break. The host browser caches the last 60 stock question IDs for new rooms. Personal prompts are used once per show. Rematches keep the room's stock history.
+
 See [the host guide](START%20HERE.txt) for a same-Wi-Fi playtest. With a source checkout run `npm ci` first. The packaged kit already includes the dependencies.
 
 - **[The Crown](https://party-pack-alpha.vercel.app/play?show=crown)** pairs room polls and voluntary clues with an eight-question quiz, three secret deals and a memory wager. Each correct early answer earns a coin, up to six. Shield costs three. Each unspent coin returns 20 points after the third deal. The finale offers +150 or −100 on each optional wager.
-- Rematches use accuracy, topic votes and seen questions in this room. Explicit host levels override adaptation. Players can save topic picks and likes locally and clear them in the next Crown profile. The quiz uses existing packs. Finale questions come from actual votes and deal choices. No external AI service is required.
-- **The Live Show** opens with optional personal clues, then Hive Mind, Who Said That?, Spot It, Quick Quiz, Green Light and Room Rewind. If nobody submits a unique clue, the show skips that round.
-- **[Culture Mix](https://party-pack-alpha.vercel.app/play?show=culture)** starts with four votes and takes a turn through ten topics, from night markets to viral hits. [Research and hosting notes](CULTURE.md).
+- Rematches use accuracy, topic votes and seen questions in this room. Explicit host levels override adaptation. Players can save topic picks and likes locally and clear them in the next Crown profile. The quiz uses existing packs. The last question can recall a deal. No external AI service is required.
+- **The Live Show** opens with optional personal clues, then Hive Mind, Who Said That?, Spot It, Quick Quiz, Green Light and Photo Finish. If nobody submits a unique clue, the show skips that round.
+- **[Culture Mix](https://party-pack-alpha.vercel.app/play?show=culture)** starts with four votes and offers ten topics for the room to choose from, from night markets to viral hits. [Research and hosting notes](CULTURE.md).
 - **GTA Throwback** mixes local landmarks, Canadian pop culture and internet nostalgia with a live debate.
 - **Friends Night** is about the people in the room. Try Shuffle the three clues under Personal questions.
 - **All Ages** skips typing and mixes visual games, voting, memory and Time Warp.
 - **Quick Chaos** skips the profile and goes straight to three mini games.
 - **The Marathon** uses the original five games. Customize any lineup in the lobby.
 - Guests use nicknames. Optional email enables PIN recovery. Hosts can start a rematch in the same room. The scorecard only contains your own result.
-- Run `node test/show.test.js` for the isolated room tests.
+- Run `node --test test/*.test.js` for the isolated room tests.
 
 ## Games
 
 | Game | What happens | Needs the question packs? |
 |---|---|---|
+| 🏁 Photo Finish | Three challenges with a sprint title and +100 per correct answer when 400 or more points behind | no |
 | ⏳ Time Warp | Choose which event came first, then see both years | no |
 | 📣 Sell It! | Pitch one of two choices for 15 seconds, then vote | no |
 | ⏪ Room Rewind | Recall the winning answers and ties from the room’s earlier votes | no |
@@ -60,7 +65,7 @@ parties (when, how many players, which games and theme, finished or left early),
 day, most-played games and themes. It auto-refreshes every few seconds.
 
 - Switched on by setting `ADMIN_KEY` (10+ characters). Without it `/admin` says it is off and the API returns 404.
-- Counts only: no names, emails or answers are stored or shown.
+- Summaries include pack IDs and counts of stock cards shown and repeated. No names, emails or answers are included.
 - The Cloudflare directory stores the latest 500 anonymous party summaries.
 
 ## Hosted rooms

@@ -379,3 +379,11 @@ body[data-stage="lobby"] .pwrap { padding-bottom:100px; }
 .contract:disabled{opacity:.6}
 .contract.sealed,.contract:active{background:#564022;border-color:#ffdf86;opacity:1}
 .format[data-format=crown]{box-shadow:inset 0 0 0 1px #ffcf63}
+#pair-alert:not(:empty){position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(95%,420px);z-index:1300;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;background:#211b45;color:white;padding:16px;border-radius:20px;border:2px solid #ffdf86;box-shadow:0 15px 65px #0009}
+#pair-alert strong{width:100%;text-align:center}
+.tv-launch{font:inherit;color:var(--text);background:var(--surface);border:1px solid #ffffff30;padding:12px;border-radius:16px;font-size:15px;overflow-wrap:anywhere}
+.ballot{max-height:40dvh;overflow:auto;align-content:flex-start;flex-shrink:0;padding:4px}
+.ballot .pick{min-height:44px}
+.ballot-done{position:sticky;bottom:4px;background:var(--surface);border-radius:20px;padding:8px;text-align:center;z-index:4}
+.ballot-done .linkish{padding:9px}
+.q-card .clue-big.picture-row{font-size:clamp(17px,5.7vw,28px);letter-spacing:0;overflow-wrap:anywhere}

@@ -10,6 +10,7 @@
     set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
     del(k) { try { localStorage.removeItem(k); } catch { /* ignore */ } },
   };
+  const recentCards=()=> (store.get('recentPartyCards') || '').split(',').filter(Boolean).slice(-60);
   const AVATARS = ['🦊', '🐼', '🐸', '🦄', '🐯', '🐙', '🦖', '🍕', '🌮', '🍩', '🌵', '🦁', '🐵', '👑', '🚀', '🎸', '🌙', '⭐'];
   const REACTS = ['🔥', '😂', '👏', '😱', '💃', '🎉'];
   let submitting = null;
@@ -31,11 +32,11 @@
   let wagerTurn = null;
   const formats = [
     ['crown','The Crown','12 min · Earn coins, make secret deals and bet on your memory','👑'],
-    ['show','The Live Show','12 min · Your clues, fast fingers and a final rewind','🎙️'],
+    ['show','The Live Show','Your clues, fast fingers and a three-part sprint','🎙️'],
     ['quick','Quick Chaos','5 min · Three games with no typing','⚡'],
     ['social','Friends Night','10 min · Pitch wild ideas and guess who said it','📣'],
     ['culture','Culture Mix','9 min · Night markets, viral hits and watch parties','🧋'],
-    ['gta','GTA Throwback','10 min · Toronto, snacks and internet nostalgia','🚇'],
+    ['gta','GTA Throwback','Vote on Toronto, snacks, childhood TV and internet nostalgia','🚇'],
     ['family','All Ages','9 min · Pictures, memory and pop history','🎈'],
     ['classic','The Marathon','22 min · Trivia, teams and dancing','🪩']
   ];
@@ -57,7 +58,7 @@
         <button class="btn big block" data-go="create">Create a room</button>
         <button class="btn ghost big block" data-go="join">Join a room</button>
         <button class="linkish" data-go="rejoin">Got disconnected? Rejoin</button></div>
-        <ul class="home-points"><li><b>14</b> games</li><li><b>2–40</b> players</li><li><b>0</b> downloads</li></ul><a class="linkish tv-home" href="/tv">Open the TV screen ↗</a>`;
+        <ul class="home-points"><li><b>16</b> games</li><li><b>2–40</b> players</li><li><b>0</b> downloads</li></ul><a class="linkish tv-home" href="/tv">Open the TV screen ↗</a>`;
     } else if (mode === 'create') {
       body = `<form class="card stack" id="f"><div><h3>Create a room</h3><p class="muted small">You’ll be the host — and you play too.</p></div>${who}
         <button class="btn big block" type="submit">Create</button></form>${back}`;
@@ -139,6 +140,10 @@
   function render() {
     if (!S || !S.me) return;
     if (drag) return; // a game is being dragged — redraw when it lands
+    if (S.playedCards?.length) {
+      const recent=recentCards();
+      if (recent.at(-1)!==S.playedCards.at(-1)) store.set('recentPartyCards',[...new Set([...recent,...S.playedCards])].slice(-60).join(','));
+    }
     App.applyTheme(S);
     document.body.dataset.stage = S.flow.stage;
     const [key, content, dockMode] = moment();
@@ -147,6 +152,15 @@
       `<div class="act-tag">${f.idx === f.order.length-1 ? 'Grand finale' : 'Act '+(f.idx+1)+' / '+f.order.length}</div>` : '';
     const html = banner + content;
     header(key);
+    let request=document.getElementById('pair-alert');
+    if (!request) {
+      request=document.createElement('aside');
+      request.id='pair-alert';
+      document.body.appendChild(request);
+    }
+    App.patch(request,S.tvRequest ? `<strong>Does the TV show ${esc(S.tvRequest)}?</strong>
+      <button class="btn small" data-pair-tv="${esc(S.tvRequest)}">Connect</button>
+      <button class="btn ghost small" data-pair-tv="deny">Dismiss</button>` : '');
     const box = document.getElementById('moment');
     if (!box) return;
     if (key !== momentKey) {
@@ -158,7 +172,12 @@
       App.patch(box, html, true);
       window.scrollTo({ top: 0 });
       onMoment(key);
-    } else App.patch(box, html);
+    } else {
+      const scroll=box.querySelector('.ballot')?.scrollTop;
+      App.patch(box, html);
+      const ballot=box.querySelector('.ballot');
+      if (ballot && scroll) ballot.scrollTop=scroll;
+    }
     renderDock(dockMode);
     App.tickTimers && App.tickTimers();
   }
@@ -169,7 +188,7 @@
     const f = S.flow;
     const hostCtl = isHost() && ['game', 'standings', 'profile'].includes(f.stage)
       ? `<div class="host-ctl">${f.paused ? '<button class="icon-btn on" data-host="resume" aria-label="Resume">▶</button>' : '<button class="icon-btn" data-host="pause" aria-label="Pause">⏸</button>'}<button class="icon-btn" data-host="skip" aria-label="Skip ahead">⏭</button></div>` : '';
-    App.patch(document.getElementById('hdr'), `<div class="head-row">${av(m)}<div class="who"><b>${esc(m.name)}${m.host ? ' <span class="crown">👑</span>' : ''}</b><span class="muted">${m.coins!=null && f.stage==='game' && S.live?.gameId!=='rewind' ? '🪙 '+m.coins : esc(S.code)}${t ? ` · ${esc(t.emoji)} ${esc(String(t.name).replace(/^Team /, ''))}` : ''}</span></div>
+    App.patch(document.getElementById('hdr'), `<div class="head-row">${av(m)}<div class="who"><b>${esc(m.name)}${m.host ? ' <span class="crown">👑</span>' : ''}</b><span class="muted">${m.coins!=null && f.stage==='game' && !['rewind','rush'].includes(S.live?.gameId) ? '🪙 '+m.coins : esc(S.code)}${t ? ` · ${esc(t.emoji)} ${esc(String(t.name).replace(/^Team /, ''))}` : ''}</span></div>
       <button class="icon-btn" data-sound aria-label="Toggle sound">${App.soundOn ? '🔊' : '🔇'}</button>${hostCtl}<div class="score-pill"><b id="scoreNum"></b><small>pts</small></div></div>${f.paused ? '<div class="paused-bar">⏸ Paused by the host</div>' : ''}`);
     const el = document.getElementById('scoreNum');
     if (!el) return;
@@ -249,11 +268,11 @@
         <div class="show-note">${choice ? choice[2] : 'Custom · about '+mins+' min'}</div>
         ${f.crown ? `<div class="vault"><small>👑 THE CROWN · NIGHT ${f.crown.matches+1}</small><b>${esc(f.crown.last || 'Who can you trust?')}</b><span>Start with 2 coins. Earn one per correct pick, up to 6. Buy protection or cash out in Trust Issues.</span></div>` : ''}
         <div class="lineup">${lineup}</div></div>
-        <div class="start-bar"><button class="btn big block" data-host="start" ${waiting.length || S.players.length < 2 ? 'disabled' : ''}>Start the party</button>
-        <p class="muted small center">${S.players.length < 2 ? 'Waiting for at least one more player.' : waiting.length ? `Waiting on ${waiting.map((p) => esc(p.name)).join(', ')}` : 'Everyone’s ready!'}</p></div>
+        <div class="start-bar"><button class="btn big block" data-host="start" ${S.players.length < 2 ? 'disabled' : ''}>${waiting.length ? 'Start with everyone here' : 'Start the party'}</button>
+        <p class="muted small center">${S.players.length < 2 ? 'Waiting for at least one more player.' : waiting.length ? `${waiting.length} haven’t tapped Ready. They can still play.` : 'Everyone’s ready!'}</p></div>
       ${panel('games', 'Customize games', f.preset === 'custom' ? `${chosen.length} · ≈ ${mins} min` : `${chosen.length} selected`, `<div class="stack"><div class="card-head"><h3>Games</h3><span class="muted small">${chosen.length} picked · about ${mins} min</span></div><div class="game-list">${rows}</div><p class="muted small">Hold and drag to reorder. Tap a number to drop a game.</p>${more}</div>`)}
         ${panel('theme', 'Theme', esc(curName), `<div class="themes">${themeChips}</div>`)}
-        ${panel('packs', 'Question packs', `${on.size} on`, `<p class="muted small">Questions only come from packs that are on. Players pick their favourites, and the most-picked packs come up most.</p>${packs}`)}
+        ${panel('packs', 'Question packs', `${on.size} on`, `<p class="muted small">Questions only come from packs that are on. Only topics with a majority of votes qualify. Skips and bots don’t vote. With no votes we use these packs. No overlap or no fresh questions means a visual round.</p>${packs}`)}
         ${panel('prompts', 'Personal questions', `${live} on`, `<p class="muted small">The Live Show and Friends Night use three active text clues, with custom ones first. Custom games can use votes too. Edit the wording, switch them on or off (up to ${H.maxPrompts}), or write your own.</p>
           ${H.canShuffle ? '<button class="btn ghost" data-shuffle>Shuffle the three clues</button>' : ''}${prompts}<div class="prompt-add"><input id="newPrompt" maxlength="90" placeholder="e.g. Your most-used emoji" /><div class="row"><button class="btn small" data-padd="text">+ Question</button><button class="btn small ghost" data-padd="vote">+ Group vote</button></div></div>`)}
         <div class="row bots"><button class="btn small ghost" data-host="addBots">🤖 Add practice bots</button><button class="btn small quiet" data-host="removeBots">Remove bots</button></div>`;
@@ -261,11 +280,12 @@
     const html = `<div class="stack">
       <div class="card room-card"><img class="qr" src="/api/qr.svg?u=${encodeURIComponent(link)}" alt="QR code to join" />
         <div class="room-info"><div class="eyebrow">Room code</div><div class="room-big">${esc(S.code)}</div>
-        <div class="row"><button class="btn small ghost" data-share>Share</button><button class="btn small ghost" data-tv>📺 TV</button></div></div></div>
+        <div class="row"><button class="btn small ghost" data-share>Share</button>${isHost()?'<button class="btn small ghost" data-tv>📺 TV</button>':''}</div></div></div>
+      ${isHost() ? `<button class="tv-launch" data-tv>📺 On the TV, open <b>${esc(location.host)}/tv</b> and enter ${esc(S.code)} →</button>` : ''}
       ${isHost() ? '' : `<button class="btn ${iAmReady ? 'ghost' : ''} big block" data-ready="${iAmReady ? 'off' : 'on'}">${iAmReady ? '✓ Ready — tap to undo' : 'I’m ready'}</button>`}
       <div class="card"><div class="card-head"><h3>Players</h3><span class="muted small">${S.players.length} in</span></div><div class="roster">${players}</div></div>
       ${hostPanel}
-      ${isHost() ? '' : `<p class="muted center small">${esc(S.players.find((p) => p.id === f.hostId)?.name || 'The host')} starts the party when everyone’s ready.</p>`}
+      ${isHost() ? '' : `<p class="muted center small">${esc(S.players.find((p) => p.id === f.hostId)?.name || 'The host')} starts the party.</p>`}
     </div>`;
     return ['lobby', html, isHost() ? 'none' : 'watch'];
   }
@@ -281,24 +301,20 @@
     }
     const chips = (list, sel, attr) => list.map((x) => { const id = x.id || x; const lbl = x.label ? `${x.emoji} ${x.label}` : x; return `<button type="button" class="pick ${sel.includes(id) ? 'on' : ''}" data-${attr}="${esc(id)}">${esc(lbl)}</button>`; }).join('');
     const others = S.players.filter((p) => p.id !== me().id);
-    const brief = ['show','social','crown'].includes(S.flow.preset);
-    const prompts = brief ? P.prompts.filter(q => q.type === 'text').slice(0,3) : P.prompts;
+    const askTopics = S.flow.order.some(id=>['g1','g3','g4','g5'].includes(id));
+    const clues = S.flow.order.includes('spotlight');
+    const prompts = clues ? P.prompts.filter(q=>q.type==='text').slice(0,3) : S.flow.preset==='custom' || S.flow.preset==='classic' ? P.prompts : [];
     const fun = prompts.map((q) => q.type === 'vote' || q.type === 'pick'
       ? `<label class="field">${esc(q.text)}</label><div class="picks">${others.map((p) => `<button type="button" class="pick ${draft.answers[q.id] === p.id ? 'on' : ''}" data-ans="${q.id}" data-val="${p.id}">${esc(p.avatar)} ${esc(p.name)}</button>`).join('')}</div>`
       : `<label class="field" for="q_${q.id}">${esc(q.text)}</label><input id="q_${q.id}" data-text="${q.id}" maxlength="60" placeholder="${esc(q.ph || '')}" value="${esc(draft.answers[q.id] || '')}" />`).join('');
-    if (brief) return ['profile', `<div class="stack profile"><div class="eyebrow">BACKSTAGE · <span data-count="${S.flow.until}"></span>s</div>
-      <h2>${crown?'Make it yours':'Give the room a clue'}</h2><p>Write one or more. Your answer and name may appear on every screen. Leave anything blank.</p>
-      ${crown ? `<div class="vault"><b>Build tonight’s quiz</b><span>Pick your favourite topics. The room’s results and feedback shape the next game.</span><div class="picks">${chips(P.topics,draft.interests,'topic')}</div>
-      <button class="pick ${draft.remember?'on':''}" data-remember aria-pressed="${draft.remember}">${draft.remember?'✓ Remembering · tap to forget':'Remember picks & likes on this device'}</button></div>` : ''}
-      ${fun}${crown || S.flow.preset === 'social' ? '' : `<details data-panel="topics" ${openPanels.topics ? 'open' : ''}><summary>Pick quiz topics · optional</summary><div class="picks">${chips(P.topics, draft.interests, 'topic')}</div></details>`}
-      <button class="btn block big" data-profile-done>Done</button><button class="linkish" data-pass>Skip without sharing</button></div>`, 'none'];
-    const html = `<div class="stack profile"><div><h2>Quick profile</h2><p class="muted">All optional. Answers may be shown with your name.</p></div>
-      <div class="card stack"><label class="field">Your age</label><div class="picks">${chips(P.ageBands, [draft.age], 'age')}</div>
-      <label class="field">What are you into? Pick as many as you like.</label>${(P.groups || []).map((g) => { const list = P.topics.filter((t) => t.group === g.id); return list.length ? `<div class="topic-group"><div class="muted small">${esc(g.label)}</div><div class="picks">${chips(list, draft.interests, 'topic')}</div></div>` : ''; }).join('')}
-      <label class="field">Favourite movie genres</label><div class="picks">${chips(P.genres, draft.genres, 'genre')}</div></div>
-      <div class="card stack"><div><h3>About you</h3><p class="muted small">A few answers become questions about you. Skip any.</p></div>${fun}</div>
-      <button class="btn big block" data-profile-done>Done</button></div>`;
-    return ['profile', html, 'none'];
+    return ['profile', `<div class="stack profile">
+      <div class="eyebrow">YOUR TURN · <span data-count="${S.flow.until}"></span>s</div>
+      ${askTopics ? `<h2>What would you play?</h2>
+        <p>Pick up to 20 topics. Only topics picked by more than half the voters make it in. No match? We’ll play a visual round.</p>
+        <div class="picks ballot">${chips(P.topics,draft.interests,'topic')}</div>
+        ${crown?`<button class="pick ${draft.remember?'on':''}" data-remember aria-pressed="${draft.remember}">${draft.remember?'✓ Remembering · tap to forget':'Remember picks & likes on this device'}</button>`:''}` : ''}
+      ${fun ? `<h2>Give the room a clue</h2><p>Optional. Your name and answer can appear on screen.</p>${fun}` : ''}
+      <div class="ballot-done"><button class="btn block big" data-profile-done>${draft.interests.length?'Lock in '+draft.interests.length+' picks':'Done'}</button><button class="linkish" data-pass>Skip without sharing</button></div></div>`, 'none'];
   }
 
   // =================== QUIZ / KAHOOT / MOVIE ===================
@@ -306,7 +322,7 @@
     return `<div class="opt-list ${cls}">${options.map((o, i) => `<button class="opt-pad o${i} ${mine === i ? 'chosen' : ''} ${hint && hint.includes(i) ? 'gone' : ''}" style="--i:${i}" data-answer="${i}" ${disabled || mine != null ? 'disabled' : ''}>${shape(i)}<span>${esc(o)}</span></button>`).join('')}</div>`;
   }
   function qCard(q, extra = '') {
-    return `<div class="q-card">${q.topic?`<div class="eyebrow">${esc(q.topic)}</div>`:''}${q.clue ? `<div class="clue-big">${esc(q.clue)}</div>` : ''}${q.clue && /^guess the movie!?$/i.test(q.q) ? '' : `<div class="q-text">${esc(q.q)}</div>`}${extra}</div>`;
+    return `<div class="q-card">${q.topic?`<div class="eyebrow">${esc(q.topic)}</div>`:''}${q.clue ? `<div class="clue-big ${q.kind==='visual'?'picture-row':''}">${esc(q.clue)}</div>` : ''}${q.clue && /^guess the movie!?$/i.test(q.q) ? '' : `<div class="q-text">${esc(q.q)}</div>`}${extra}</div>`;
   }
   const locked = () => `<p class="locked">🔒 Locked in · ${S.live.answered} / ${S.players.length} answered</p>`;
   // Spot It: a grid of look-alikes; the cells are the answer buttons.
@@ -355,8 +371,9 @@
   }
 
   function quizM(L) {
+    if (L.phase==='intro' && L.gen==='rush') return ['q-intro',center('🏁','Photo Finish','Win this sprint from any rank. Each correct answer earns an extra 100 if you’re 400+ behind.'+(S.flow.crown?' Wager on the last question.':'')), 'watch'];
     if (L.phase==='intro' && S.flow.crown && L.gameId==='rewind') return ['q-intro',center('👑','The final wager','Remember the votes and secret deals. Before each answer, optionally risk 100 points for a 150-point bonus.'),'watch'];
-    if (L.phase === 'intro') return ['q-intro', center(esc(L.emoji), esc(L.title), QUIZ_INTRO[L.gen] || `${L.total} questions · faster answers score more${L.mode === 'team' ? ' · teams share their average' : ''}`, `<div class="chip accent">${L.total} rounds</div>`), 'watch'];
+    if (L.phase === 'intro') return ['q-intro', center(esc(L.emoji), esc(L.title), L.reason || QUIZ_INTRO[L.gen] || `${L.total} questions · faster answers score more${L.mode === 'team' ? ' · teams share their average' : ''}`, `<div class="chip accent">${L.total} rounds</div>`), 'watch'];
     if (L.phase === 'final') return ['q-final', center('🎆', 'Round complete!', 'Standings coming up…'), 'watch'];
     const q = L.question;
     if (!q) return ['q-wait', center('⏳', 'Get ready…'), 'watch'];
@@ -365,7 +382,7 @@
     const waiting = now < L.opensAt;
     at(L.opensAt);
     const open = L.phase === 'question' && !waiting;
-    const head = `<div class="q-head"><span>${L.qIndex + 1} <small>of ${L.total}</small>${L.doubleDiya ? ' <em class="chip accent">×2</em>' : ''}</span>${open ? `<b data-count="${L.deadline}"></b>` : ''}</div>${open ? timer(L.opensAt, L.deadline) : '<div class="timer idle"></div>'}`;
+    const head = `<div class="q-head"><span>${L.qIndex + 1} <small>of ${L.total}</small>${m.comeback?' · 🚀 +100 if right':''}${L.doubleDiya ? ' <em class="chip accent">×2</em>' : ''}</span>${open ? `<b data-count="${L.deadline}"></b>` : ''}</div>${open ? timer(L.opensAt, L.deadline) : '<div class="timer idle"></div>'}`;
     if (q.kind==='deal') return dealScene(L,head,waiting);
     if (L.phase === 'question') {
       if (waiting && L.gen === 'pitch') return [`pitch-${L.qIndex}`,
@@ -392,6 +409,7 @@
     let base = m.choice == null ? '😴 No answer' : right ? (teamPts != null ? '✅ Right!' : `✅ +${pts}`) : '❌ Not this time';
     if (q.kind === 'poll' && m.choice != null) base = right ? `🐝 With the hive! +${pts}` : '🐺 Lone wolf this time';
     if (m.wager) base = right ? '🎲 Wager won · +'+pts : '🎲 Wager lost · −100';
+    if (r.boost?.[me().id]) base+=' · includes +100 comeback';
     const feedback = q.rate && m.answered ? (m.vote ? '<p class="locked">Saved for the rematch</p>' :
       '<div class="picks"><button class="pick" data-vote-topic="1">More like this</button><button class="pick" data-vote-topic="-1">Less like this</button></div>') : '';
     const verdict = feedback + `${r.commentary ? `<aside class="mic">${esc(r.commentary)}</aside>` : ''}<div class="verdict ${right ? 'good' : 'bad'}">${base}${teamPts ? ` · team +${teamPts}` : ''}${m.bonus ? ` · 🔥 +${m.bonus}` : ''}</div>`;
@@ -436,7 +454,7 @@
     const m = L.mine || {};
     const waiting = App.now() < L.opensAt;
     at(L.opensAt);
-    const head = `<div class="q-head"><span>${L.qIndex + 1} <small>of ${L.total}</small> <em class="chip accent">${fmt(L.points)} for first</em></span>${L.phase === 'question' && !waiting ? `<b data-count="${L.deadline}"></b>` : ''}</div>${L.phase === 'question' && !waiting ? timer(L.opensAt, L.deadline) : '<div class="timer idle"></div>'}`;
+    const head = `<div class="q-head"><span>${L.qIndex + 1} <small>of ${L.total}</small>${m.comeback?' · 🚀 +100 if right':''} <em class="chip accent">${fmt(L.points)} for first</em></span>${L.phase === 'question' && !waiting ? `<b data-count="${L.deadline}"></b>` : ''}</div>${L.phase === 'question' && !waiting ? timer(L.opensAt, L.deadline) : '<div class="timer idle"></div>'}`;
     if (L.phase === 'question') {
       if (waiting) return [`k-get-${L.qIndex}`, head + qCard(q) + `<div class="countdown-big" data-count="${L.opensAt}"></div>`, 'none'];
       return [`k-${L.qIndex}`, head + qCard(q) + pads(q.options, m.choice) + (m.choice != null ? locked() : ''), 'none'];
@@ -503,9 +521,13 @@
     const teams = S.teams.length ? `<div class="teams-mini">${S.teams.map((t) => `<span style="--tc:${t.color}">${esc(t.emoji)} ${esc(t.name)} · ${fmt(t.total)} avg</span>`).join('')}</div>` : '';
     const before = S.snapshot?.find(x => x.id === me().id);
     const rise = before ? before.rank - me().rank : 0;
-    const gap = S.players[0].score - me().score;
-    const call = rise > 0 ? `Up ${rise} to #${me().rank}!` : gap ? `${fmt(gap)} points off the lead` : 'You’re out in front!';
-    return [`stand-${f.idx}`, `<div class="stack"><h2 class="center">Standings</h2><p class="center eyebrow">${call}</p>${teams}${board(S.players.slice(0, 8))}
+
+    const ahead = S.players.filter(p=>p.score>me().score).at(-1);
+    const call = next?.id==='rush' ? 'Sprint title up for grabs · start fresh' : rise > 0 ? `Up ${rise} to #${me().rank}!` : ahead ? `${fmt(ahead.score-me().score)} pts to catch ${esc(ahead.name)}` : 'You’re out in front!';
+    const leaders=S.players.slice(0,5);
+    const nearby=S.players.slice(Math.max(0,S.players.findIndex(p=>p.id===me().id)-1)).slice(0,3);
+    const visible=[...new Set([...leaders,...nearby])];
+    return [`stand-${f.idx}`, `<div class="stack"><h2 class="center">Standings</h2><p class="center eyebrow">${call}</p>${teams}${board(visible)}
       <div class="card center next-card"><span class="eyebrow">${next ? 'Up next' : 'Coming up'}</span><b>${next ? `${next.emoji} ${esc(next.title)}` : '🏅 The awards'}</b><span class="muted small">in <span data-count="${f.until}"></span>s</span></div></div>`, 'break'];
   }
   async function copyLink(url) {
@@ -554,7 +576,7 @@
       <div class="card center">You finished <b>#${me().rank}</b> of ${S.players.length} with <b>${fmt(me().score)}</b> points</div>
       ${awards.length ? `<div class="card"><h3>Your awards</h3>${awards.map((a) => `<div class="kv"><span>${a.emoji} ${esc(a.title)}</span><span class="muted small">${esc(a.value)}</span></div>`).join('')}</div>` : ''}
       ${S.highlight ? `<div class="card stack"><div class="eyebrow">${esc(S.highlight.title)}</div>${S.highlight.options.map(x=>`<div class="kv"><span>${esc(x.name)}</span><strong>${x.votes}</strong></div>`).join('')}</div>` : ''}
-      ${board(S.players.slice(0, 10))}
+      ${board(S.players)}
       <button class="btn big block" data-result>Share my result</button>
       <button class="btn ghost block" data-challenge>Challenge another group ↗</button>
       ${isHost() ? '<button class="btn block ghost" data-host="rematch">Play again with this room</button>' : '<p class="center muted">Stay here for a rematch.</p>'}
@@ -587,11 +609,13 @@
   }
   function tvLink() {
     const url = `${location.origin}/tv?room=${S.code}#tv=${encodeURIComponent(S.tvSecret)}`;
-    modal.innerHTML = `<div class="modal"><div class="sheet center"><h3>📺 Watch on a TV</h3><p class="muted small">Visit <b>${esc(location.host)}/tv</b> on the big screen. Enter room <b>${esc(S.code)}</b> and this private TV key.</p>
+    modal.innerHTML = `<div class="modal"><div class="sheet center"><h3>📺 Watch on a TV</h3><p class="muted small">Visit <b>${esc(location.host)}/tv</b> on the big screen. Type <b>${esc(S.code)}</b> and confirm the matching number here. Keep this phone for playing.</p>
+      <p class="muted small">No TV browser? Open the link on a laptop and cast that tab. Mirroring this phone would show your answers.</p>
+      <details><summary>Other ways to connect</summary>
       <div class="tv-key">${esc(S.tvSecret.match(/.{1,4}/g).join(' '))}</div>
       <a class="btn block" target="_blank" rel="noopener" href="${esc(url)}">Open TV in a new tab ↗</a><p class="muted small">Or scan this on the display device.</p>
       <img class="qr" src="/api/qr.svg?u=${encodeURIComponent(url)}" alt="QR code for the TV link" />
-      <input readonly value="${esc(url)}" /><div class="row" style="gap:8px;justify-content:center"><button class="btn small" data-copy="${esc(url)}">Copy link</button><button class="btn ghost small" data-close>Close</button></div></div></div>`;
+      <input readonly value="${esc(url)}" /></details><div class="row" style="gap:8px;justify-content:center"><button class="btn small" data-copy="${esc(url)}">Copy link</button><button class="btn ghost small" data-close>Close</button></div></div></div>`;
   }
 
   function onMoment(key) {
@@ -727,7 +751,7 @@
     if ((b = el('[data-ready]'))) { send({ type: 'ready', on: b.dataset.ready === 'on' }); return; }
     if ((b = el('[data-host]'))) {
       const h = b.dataset.host;
-      if (h === 'start') send({ type: 'start' });
+      if (h === 'start') send({ type: 'start',startNow:true,recent:recentCards() });
       else if (h === 'addBots') send({ type: 'addBots', count: 4 });
       else send({ type: h });
       return;
@@ -782,6 +806,14 @@
     if ((b = el('[data-target]'))) { const id = b.dataset.pu; modal.innerHTML = ''; send({ type: 'powerup', powerupId: id, targetId: b.dataset.target }, () => App.confetti(0.6)); return; }
     if ((b = el('[data-pu]')) && b.classList.contains('hint-pill')) { send({ type: 'powerup', powerupId: b.dataset.pu }); return; }
     if (el('[data-close]') || (e.target.classList && e.target.classList.contains('modal'))) { modal.innerHTML = ''; return; }
+    if ((b=el('[data-pair-tv]'))) {
+      const allow=b.dataset.pairTv!=='deny';
+      send({type:'pairTV',pin:allow?b.dataset.pairTv:S.tvRequest,allow},()=>{
+        modal.innerHTML='';
+        App.toast(allow?'TV approved. Keep playing here!':'TV request dismissed');
+      });
+      return;
+    }
     if (el('[data-tv]')) { tvLink(); return; }
     if (el('[data-share]')) {
       const url = `${location.origin}/play?room=${S.code}`;

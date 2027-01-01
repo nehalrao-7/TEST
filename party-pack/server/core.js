@@ -44,7 +44,7 @@ const PROFILE_PROMPTS = ['karaoke', 'everyday', 'dreamJob', 'voteMic']; // on by
 const MAX_PROMPTS = 8;
 const LEVELS = Object.keys(B.DIFFICULTIES);
 const promptOn = (q) => (q.on == null ? PROFILE_PROMPTS.includes(q.id) : Boolean(q.on));
-const enabledPacks = (s) => (Array.isArray(s.settings.packs) ? s.settings.packs.filter((id) => B.BY_ID[id]) : B.ALL_IDS);
+const enabledPacks = (s) => (Array.isArray(s.settings.packs) ? s.settings.packs.filter((id) => Object.hasOwn(B.BY_ID,id)) : B.PACK_LIST.filter(p=>p.group==='everyone').map(p=>p.id));
 const levelFor = (s, gid) => ((s.settings.levels || {})[gid] in B.DIFFICULTIES ? s.settings.levels[gid] : 'ramp');
 const GENRES = ['Comedy', 'Romance', 'Action', 'Drama', 'Family', 'Thriller & horror', 'Animation', 'Music & dance'];
 
@@ -195,7 +195,7 @@ function ensureTeams() {
 function startGame(gid) {
   const s = st();
   const game = gameById(gid);
-  ensureTeams();
+  if (s.flow.order.some(id=>D.CATALOG.find(g=>g.id===id)?.mode==='team')) ensureTeams();
   const hasTeams = Object.keys(s.teams).length > 0;
   game.mode = hasTeams && D.CATALOG.find((c) => c.id === gid).mode === 'team' ? 'team' : 'individual';
   s.rankSnapshots[gid] = S.ranking().map((r) => ({ id: r.id, rank: r.rank, score: r.score }));
@@ -206,7 +206,7 @@ function startGame(gid) {
   const entry = D.CATALOG.find((c) => c.id === gid);
   game.gen = entry.gen || null;
   if (game.type === 'hookstep') content = { ...templates.hookstep, performSeconds: 25, rounds: hasTeams ? Object.keys(s.teams).length : Math.min(4, players.length) };
-  else if (game.type === 'reflex') content = { rounds: 5 };
+  else if (game.type === 'reflex') content = { rounds: s.flow.preset==='custom' ? 5 : 3 };
   else if (gid === 'spotlight') {
     const questions = Show.spotlight(s, s.questionnaire.filter(q => promptOn(q) && q.type === 'text'));
     if (!questions.length) {
@@ -218,6 +218,12 @@ function startGame(gid) {
     content = { questions };
   }
   else if (gid === 'deal') content = {questions:Crown.deals(s)};
+  else if (gid === 'rush') {
+    const shots = M.generate('spot','medium').questions;
+    const memory = M.generate('flash','medium').questions;
+    const last = s.flow.preset==='crown' && s.dealRecap?.length ? S.shuffle(s.dealRecap)[0] : Encore.warp(s,1)[0];
+    content = {questions:[shots[0],memory[0],last].map(q=>({...q,time:11}))};
+  }
   else if (gid === 'warp') content = {questions:Encore.warp(s)};
   else if (gid === 'pitch') content = {questions:Encore.pitch(s)};
   else if (gid === 'rewind') {
@@ -230,18 +236,35 @@ function startGame(gid) {
     content = {questions:questions.length ? questions : Encore.warp(s,3)};
   }
   else if (entry.gen === 'poll') content = { questions: Show.polls(s, s.flow.preset === 'quick' ? 3 : ['show','social','family','gta','culture','crown'].includes(s.flow.preset) ? 4 : 7) };
-  else if (entry.gen) content = M.generate(entry.gen, levelFor(s, gid));
+  else if (entry.gen) {
+    content = M.generate(entry.gen, levelFor(s, gid));
+    if (s.flow.preset!=='custom' && content.questions.length>4) {
+      content.questions = content.questions.filter((_,i)=>[0,2,3,5].includes(i));
+    }
+  }
   else {
-    const options = { enabled: enabledPacks(s), difficulty: levelFor(s, gid), hist: s.qHist || {}, rotate: ['culture','gta'].includes(s.flow.preset), sizes: ['show','gta'].includes(s.flow.preset) ? { quiz: 7 } : {} };
+    const selection = B.consensus(players,enabledPacks(s));
+    const options = { enabled: selection.packs, difficulty: levelFor(s, gid), hist: s.qHist || {}, rotate: ['culture','gta'].includes(s.flow.preset), sizes: ['show','gta'].includes(s.flow.preset) ? { quiz: 7 } : {} };
     content = s.flow.preset==='crown' && gid==='g4' ? Crown.deck(s,players,options) : B.buildContent(game.bank,players,options);
     const ids = B.questionIds(content);
-    const hashes = players.filter((p) => !p.bot && p.emailHash).map((p) => p.emailHash);
-    s.qHist = s.qHist || {};
-    for (const id of ids) s.qHist[id] = [((s.qHist[id] || [0])[0] || 0) + Math.max(1, hashes.length), Date.now()];
-    if (ids.length && hashes.length) (s.qHistPending = s.qHistPending || []).push({ hashes, ids });
+    if (!ids.length) {
+      // Never widen the host’s selection. Play a short visual round instead.
+      Object.assign(game,{type:'quiz',gen:'visual',title:'Visual break',emoji:'👀',mode:'individual'});
+      content = {questions:M.visualBreak()};
+      game.reason = !selection.packs.length ? 'No majority. Try three picture puzzles instead!' :
+        'No fresh clues fit this round. Time for picture puzzles!';
+    } else {
+      const qs = [...(content.questions||[]),...(content.ladder||[]).flatMap(r=>r.questions),...(content.categories||[]).flatMap(c=>c.clues)];
+      for (const q of qs) {
+        const pack = B.BY_ID[q.pack];
+        q.topic = pack.emoji+' '+pack.name;
+        q.time = Math.min(q.time, q.q.length>85 ? 17 : 13);
+      }
+      game.reason = selection.voters ? 'Chosen by a majority of '+selection.voters+' topic voters' : 'From the host’s packs';
+    }
   }
   let count = 0;
-  if (entry.bank && !s.flow.order.includes('spotlight')) {
+  if (entry.bank && game.gen!=='visual' && !s.flow.order.includes('spotlight')) {
     const humansWithAnswers = players.filter((p) => !p.bot && p.answers && Object.keys(p.answers).length);
     if (humansWithAnswers.length >= 2) ({ content, count } = P.personalize({ ...game, content }, s));
   }
@@ -254,6 +277,10 @@ function endGame() {
   if (!s.live) return;
   const game = gameById(s.live.gameId);
   game.status = 'done';
+  for (const p of S.ranking()) {
+    const old=s.rankSnapshots[game.id]?.find(x=>x.id===p.id);
+    if (old) S.stat(p.id).climb=Math.max(S.stat(p.id).climb||0,old.rank-p.rank);
+  }
   s.live = null;
   s.tv.view = 'leaderboard';
   s.tv.compareGameId = game.id;
@@ -279,6 +306,8 @@ function computeAwards() {
   };
   const pct = (p) => (stat(p.id).answered >= 5 ? Math.round((100 * stat(p.id).correct) / stat(p.id).answered) : null);
   const list = [
+    { id:'sprint', emoji:'🏁', title:'Sprint champion', desc:'Most points in Photo Finish, regardless of earlier scores', r:top(p=>s.ledger.filter(e=>e.playerId===p.id && e.gameId==='rush').reduce((sum,e)=>sum+e.amount,0)), fmt:v=>v+' pts' },
+    { id:'climb', emoji:'🚀', title:'Biggest climb', desc:'Most places gained in one round', r:top(p=>stat(p.id).climb,2), fmt:v=>'Up '+v+' places' },
     { id: 'bijli', emoji: '⚡', title: 'Lightning Fingers', desc: 'Fastest correct answer, again and again', r: top((p) => stat(p.id).fastest), fmt: (v) => `${v}× first to the answer` },
     { id: 'sharp', emoji: '🎯', title: 'Sharpshooter', desc: 'The sharpest accuracy', r: top(pct, 50), fmt: (v) => `${v}% correct` },
     { id: 'fire', emoji: '🔥', title: 'On Fire', desc: 'Longest answer streak', r: top((p) => stat(p.id).bestStreak, 3), fmt: (v) => `${v} right in a row` },
@@ -385,6 +414,14 @@ function playerAction(p, a) {
   const f = D.flow(s);
   const hostOnly = () => { if (!isHost(p)) throw new HttpError(403, 'Only the host can do that.'); };
   switch (a.type) {
+    case 'pairTV': {
+      hostOnly();
+      const pair=s.tvPair;
+      if (!pair || pair.until<=Date.now() || pair.pin!==a.pin || pair.approved) throw new Error('TV request expired.');
+      if (a.allow===true) pair.approved=true;
+      else delete s.tvPair;
+      return;
+    }
     case 'ready':
       if (f.stage !== 'lobby') return;
       f.ready[p.id] = a.on !== false;
@@ -435,6 +472,7 @@ function playerAction(p, a) {
       const fresh = freshRoom(s.code);
       for (const key of ['games','ledger','rankSnapshots','stats','personalUsed','pending','teams','tv','feed']) s[key] = fresh[key];
       if (f.originalOrder) { f.order = f.originalOrder; delete f.originalOrder; }
+      delete s.playedCards;
       delete s.dealRecap;
       delete s.purses;
       if (!s.keepClues && ['show','social','crown'].includes(f.preset)) Encore.shuffleClues(s);
@@ -452,10 +490,10 @@ function playerAction(p, a) {
     case 'preset': {
       hostOnly();
       if (f.stage !== 'lobby' || !Object.hasOwn(Show.presets, a.id)) return;
-      if (['gta','culture','crown'].includes(a.id)) {
+      if (!s.settings.explicitPacks && ['gta','culture','crown'].includes(a.id)) {
         if (f.preset !== a.id) {
           f.previousPacks ??= [...enabledPacks(s)];
-          s.settings.packs = a.id === 'crown' ? [...new Set([...f.previousPacks,...B.PACK_LIST.filter(x=>x.group==='culture').map(x=>x.id)])] : a.id === 'culture'
+          s.settings.packs = a.id === 'crown' ? [...new Set([...f.previousPacks,'six','gtaLife','nextStop','homeCrowd','afterSchool'])] : a.id === 'culture'
             ? B.PACK_LIST.filter(p => p.group === 'culture').map(p => p.id)
             : ['six','gtaLife','webthrowback','canada-slang','canada-food','canada-pop','hockey','homeCrowd','nextStop','afterSchool'];
         }
@@ -486,9 +524,11 @@ function playerAction(p, a) {
     case 'setPacks': {
       hostOnly();
       if (f.stage !== 'lobby') throw new Error('Packs are locked once you start.');
-      const ids = [...new Set((Array.isArray(a.ids) ? a.ids : []).filter((id) => B.BY_ID[id]))];
+      const ids = [...new Set((Array.isArray(a.ids) ? a.ids : []).filter((id) => Object.hasOwn(B.BY_ID,id)))];
       if (!ids.length) throw new Error('Turn on at least one pack.');
       s.settings.packs = ids;
+      s.settings.explicitPacks = true;
+      delete f.previousPacks;
       for (const pl of Object.values(s.players)) if (pl.profile) pl.profile.interests = (pl.profile.interests || []).filter((id) => ids.includes(id));
       return;
     }
@@ -548,11 +588,15 @@ function playerAction(p, a) {
       const people = Object.values(s.players);
       if (people.length < 2) throw new Error('You need at least 2 players.');
       const waiting = people.filter((x) => !x.bot && x.id !== p.id && !f.ready[x.id]);
-      if (waiting.length) throw new Error(`Waiting on ${waiting.map((x) => x.name).join(', ')} to tap Ready.`);
+      if (waiting.length && a.startNow!==true) throw new Error(`Waiting on ${waiting.map((x) => x.name).join(', ')} to tap Ready.`);
+      // Carry a bounded set of published card IDs between rooms on the host device.
+      if (Array.isArray(a.recent)) for (const id of a.recent.slice(-60)) {
+        if (typeof id==='string' && /^[a-zA-Z0-9-]{1,36}:[a-f0-9]{8}$/.test(id)) (s.qHist ||= {})[id] ||= [1,Date.now()];
+      }
       if (f.preset==='crown') Crown.start(s);
-      if (['gta','culture'].includes(f.preset) || !f.order.some(id => gameById(id).bank || id === 'spotlight')) { D.nextGame(s, ctx()); return; }
+      if (!f.order.some(id => gameById(id).bank || id === 'spotlight')) { D.nextGame(s, ctx()); return; }
       f.stage = 'profile';
-      f.until = Date.now() + (['show','social','crown'].includes(f.preset) ? 45000 : D.PROFILE_MS);
+      f.until = Date.now() + (f.order.includes('spotlight') ? 35000 : 25000);
       s.tv.view = 'lobby';
       return;
     }
@@ -586,7 +630,7 @@ function liveView(viewer) {
   const live = st().live;
   if (!live) return null;
   const game = playGame(gameById(live.gameId));
-  return { gameId: game.id, type: game.type, title: game.title, emoji: game.emoji, mode: game.mode, personalCount: live.personalCount || 0, ...engines[game.type].view(live, game, viewer) };
+  return { reason: game.reason, gameId: game.id, type: game.type, title: game.title, emoji: game.emoji, mode: game.mode, personalCount: live.personalCount || 0, ...engines[game.type].view(live, game, viewer) };
 }
 
 function flowView() {
@@ -599,6 +643,7 @@ function flowView() {
     profiled: Object.values(s.players).filter((p) => p.profile).map((p) => p.id),
     hostId: s.hostId,
     catalog: D.CATALOG.map((g) => ({ id: g.id, title: g.title, emoji: g.emoji, type: g.type, mini: Boolean(g.mini), mins: g.mins, blurb: g.blurb, levels: D.hasLevels(g) })),
+    shared: f.stage!=='lobby' ? B.consensus(Object.values(s.players),enabledPacks(s)) : null,
     packs: enabledPacks(s),
     levels: Object.fromEntries(D.CATALOG.map((g) => [g.id, levelFor(s, g.id)])),
   };
@@ -638,7 +683,9 @@ function viewFor(role, tok, tvSecret) {
       },
       profile: { ageBands: B.AGE_BANDS, groups: B.GROUPS, topics: B.PACK_LIST.filter((x) => on.has(x.id)).map(({ id, name, emoji, group }) => ({ id, label: name, emoji, group })), genres: GENRES, prompts },
       hostSetup,
-      tvSecret: s.tvSecret,
+      playedCards: isHost(p) ? s.playedCards : undefined,
+      tvSecret: isHost(p) ? s.tvSecret : undefined,
+      tvRequest: isHost(p) && s.tvPair?.until>Date.now() && !s.tvPair.approved ? s.tvPair.pin : undefined,
       awards: ['awards', 'podium'].includes(D.flow(s).stage) ? computeAwards() : undefined,
       live: liveView({ player: p }),
     };
@@ -813,6 +860,25 @@ async function handle(store, method, path, body = {}, query = {}) {
       const out = await createRoom(store, body);
       if (body.email) sendRejoinCode(String(body.email).trim(), { name: out.name, room: out.code, pin: out.pin, link: `${origin}/?room=${out.code}` }).catch(() => {});
       return { json: { code: out.code, token: out.token, pin: out.pin, emailed: mailEnabled && Boolean(body.email) } };
+    }
+
+    // The short number is only for visual confirmation. The TV must also
+    // present the original private ticket after the host approves it.
+    if (path==='tv/pair') {
+      const {result}=await run(store,needRoom(body),()=>{
+        const room=st();
+        const pair=room.tvPair;
+        if (body.ticket) {
+          if (!pair || pair.until<=Date.now() || !keysEqual(pair.ticket,body.ticket)) throw new HttpError(403,'Pairing ended. Enter the room again.');
+          if (!pair.approved) return {waiting:true};
+          delete room.tvPair;
+          return {tvSecret:room.tvSecret};
+        }
+        if (pair && pair.until>Date.now()) throw new HttpError(409,'Another TV request is pending. Dismiss it on the host phone or wait a minute.');
+        room.tvPair={pin:newPin(),ticket:token(),until:Date.now()+60000};
+        return {pin:room.tvPair.pin,ticket:room.tvPair.ticket};
+      },{skipTick:true});
+      return {json:result};
     }
 
     if (path === 'join') {

@@ -29,7 +29,7 @@ function learn(room,live,q) {
   if (room.flow.preset !== 'crown') return;
   const mem = room.crownMemory;
   for (const [id,a] of Object.entries(live.answers)) {
-    if (live.result.majority.includes(a.choice) && live.gameId !== 'rewind')
+    if (live.result.majority.includes(a.choice) && !['rewind','rush'].includes(live.gameId))
       room.purses[id] = Math.min(6,(room.purses[id] ?? 2)+1);
     if (q.pack && !room.players[id]?.bot) {
       mem.attempts++;
@@ -49,7 +49,7 @@ function deck(room, players, options) {
     mem.attempts *= .5;
   }
   const available = options.enabled.filter(id=>B.BY_ID[id].questions.length);
-  if (!available.length) return B.buildContent('quiz',players,options);
+  if (!available.length) return {questions:[]};
   const picked = S.shuffle(players.filter(p=>!p.bot)).flatMap(p=>
     S.shuffle((p.profile?.interests || []).filter(id=>available.includes(id))).slice(0,1));
   const order = S.shuffle(available).sort((a,b)=>(mem.topics[b]||0)-(mem.topics[a]||0));
